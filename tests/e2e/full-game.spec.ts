@@ -102,6 +102,30 @@ test('one host and three players finish a game, with refreshes on the way', asyn
     expect(copied).toContain('Fastest correct answer: ');
   });
 
+  await test.step('progress is earned once, and answers come back to learn from', async () => {
+    // Five right answers, first of three: 50 + at least 5 x 20 + 100.
+    const report = ana.getByRole('heading', { name: /^You earned \d+ XP/ });
+    const [earned] = /^You earned \d+ XP/.exec(await report.innerText())!;
+    expect(Number(/\d+/.exec(earned)![0])).toBeGreaterThanOrEqual(250);
+    await expect(ana.getByRole('heading', { name: 'You got every question right' })).toBeVisible();
+    await expect(cy.getByRole('heading', { name: 'Worth another look' })).toBeVisible();
+    await expect(cy.getByText('You typed “no clue”.')).toHaveCount(3);
+    await expect(host.getByRole('heading', { name: /You earned/ })).toHaveCount(0);
+
+    // A refresh must not count the same game again.
+    await ana.reload();
+    await expect(report).toContainText(earned);
+    // The three windows share one browser, so they add to one history.
+    const progress = await context.newPage();
+    await progress.goto('/progress');
+    await expect(progress.getByRole('row')).toHaveCount(1 + 3);
+    await expect(progress.getByRole('listitem').filter({ hasText: 'Flawless' })).toContainText('Unlocked');
+    await progress.getByRole('button', { name: 'Delete it' }).click();
+    await progress.getByRole('button', { name: 'Delete progress' }).click();
+    await expect(progress.getByText('0 of 8 unlocked')).toBeVisible();
+    await progress.close();
+  });
+
   await test.step('play again keeps the room and resets the scores', async () => {
     await expect(ana.getByRole('button', { name: 'Play again' })).toHaveCount(0);
     await host.getByRole('button', { name: 'Play again' }).click();

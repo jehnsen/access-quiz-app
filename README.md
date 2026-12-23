@@ -2,7 +2,8 @@
 
 A live quiz for office teams. The host shares a link, everyone types their
 answer, and nobody sees anyone else's until time is up. Small typos are
-forgiven, fast answers score more, and there are no accounts.
+forgiven, fast answers score more, and there are no accounts. Players earn XP,
+levels and achievements, and get the questions they missed back to learn from.
 
 > **Run exactly one instance.** Rooms live in the memory of a single Node
 > process. Two instances would split players of the same room, and a restart
@@ -53,6 +54,17 @@ data/packs/         Question packs, validated when the server starts.
   before the reveal.
 - **Scores are never stored.** They are recalculated from the answers, so when
   the host overrules one, every later streak bonus is corrected too.
+
+## Progress, levels and achievements
+
+`lib/game/progress.ts` holds all the rules: what a game pays in XP, what each
+level costs, the tiers, and the achievements. To add an achievement, add a rule
+to `RULES` there and an icon in `components/progress/achievement-list.tsx`.
+
+When a game ends, the server sends each player a recap of their own answers. The
+browser saves the result in `localStorage`, and the start page and `/progress`
+work everything out from that list. It never leaves the browser: clearing site
+data, or playing on another device, starts from zero.
 
 ## Question packs
 

@@ -28,6 +28,8 @@ export interface Room {
   customPack: QuestionPack | null;
   /** "packId/questionId" of questions this room has already played. */
   usedQuestions: string[];
+  /** Identifies one play-through, so a browser can tell games of one room apart. */
+  gameId: string;
   game: GameState;
 }
 

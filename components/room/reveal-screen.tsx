@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import type { RevealView } from '@/types/events';
 import { AnswerList } from './answer-list';
 import type { ScreenProps } from './room';
@@ -16,21 +17,29 @@ export function RevealScreen({ connection, snapshot }: ScreenProps) {
   const mine = you.isPlayer && !you.waiting ? verdict(reveal, you.id) : null;
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-3 pb-6 sm:px-6">
-      <section className="stage rounded-xl p-5 sm:p-8">
+    <main className="mx-auto w-full max-w-7xl flex-1 space-y-5 px-3 py-4 sm:px-6 sm:py-6">
+      {mine && (
+        <p
+          className={`flex animate-pop items-center gap-3 rounded-md border px-4 py-3 text-xl font-extrabold ${mine.good ? 'border-good bg-good-bg' : 'border-hairline bg-surface'}`}
+        >
+          {mine.good && <Icon name="check" className="size-6 text-good" />}
+          {mine.text}
+        </p>
+      )}
+      <section className="stage cut-28 p-5 sm:p-8">
         <p className="text-lg text-stage-muted sm:text-xl">{reveal.question}</p>
-        <h1 className="mt-3 font-display text-[clamp(2rem,7vw,5rem)] leading-[1.05] text-marigold">
+        <h1 className="mt-2 font-display text-[clamp(2.25rem,7vw,5.5rem)] leading-[1.05] text-marigold">
           <span className="sr-only">Answer: </span>
           {reveal.correctAnswer}
         </h1>
-        <p className="mt-4 max-w-[60ch] text-lg sm:text-2xl">{reveal.explanation}</p>
+        <div className="mt-5 flex gap-3.5 border-t border-stage-line pt-5 sm:gap-5">
+          <Icon name="book" className="mt-0.5 size-6 text-stage-muted sm:mt-1 sm:size-7" />
+          <p className="max-w-[60ch] text-lg sm:text-2xl">{reveal.explanation}</p>
+        </div>
       </section>
-      {mine && (
-        <p className={`rounded-xl px-4 py-3 text-xl font-extrabold ${mine.good ? 'bg-good-bg' : 'bg-surface'}`}>{mine.text}</p>
-      )}
       {!mine && reveal.skipped && <p className="text-xl font-extrabold">Skipped. No points for anyone.</p>}
       <section aria-labelledby="answers-title">
-        <h2 id="answers-title" className="mb-3 text-2xl font-extrabold">
+        <h2 id="answers-title" className="mb-3 font-display text-2xl">
           {reveal.answers.length === 0 ? 'Nobody answered' : 'What everyone said'}
         </h2>
         <AnswerList reveal={reveal} youId={you.id} hostConnection={you.isHost ? connection : undefined} />

@@ -1,4 +1,5 @@
 import type { PackError } from '../lib/game/packs';
+import type { RecapEntry } from '../lib/game/progress';
 import type { Standing } from '../lib/game/scoring';
 import type { QuestionCount, SecondsPerQuestion } from '../lib/game/settings';
 import type { Difficulty, Phase, QuestionType } from '../lib/game/types';
@@ -57,6 +58,8 @@ export interface RevealedAnswer {
 
 export interface RevealView {
   roundIndex: number;
+  category: string;
+  difficulty: Difficulty;
   question: string;
   correctAnswer: string;
   explanation: string;
@@ -96,6 +99,8 @@ export interface YouView {
 
 export interface RoomSnapshot {
   code: string;
+  /** Changes with every game played in the room. */
+  gameId: string;
   phase: Phase;
   paused: boolean;
   timer: TimerView | null;
@@ -113,6 +118,8 @@ export interface RoomSnapshot {
   countedRounds: number;
   /** Every revealed round, newest first. Sent to the host only, for overruling. */
   review: RevealView[] | null;
+  /** Your own game, question by question. Only sent to players, once it is over. */
+  recap: RecapEntry[] | null;
   you: YouView;
 }
 

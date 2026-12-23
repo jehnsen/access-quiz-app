@@ -13,19 +13,13 @@ const notify = () => {
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
-  const system = matchMedia('(prefers-color-scheme: dark)');
-  system.addEventListener('change', listener);
   return () => {
     listeners.delete(listener);
-    system.removeEventListener('change', listener);
   };
 }
 
-function currentTheme(): Theme {
-  const chosen = document.documentElement.dataset.theme;
-  if (chosen === 'light' || chosen === 'dark') return chosen;
-  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
+/** Dark unless somebody asked for light here, whatever the system prefers. */
+const currentTheme = (): Theme => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 
 /** Null while rendering on the server, where the theme is unknown. */
 export function useTheme(): Theme | null {

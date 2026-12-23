@@ -17,7 +17,7 @@ export function Field({ label, hint, error, className = '', ...props }: FieldPro
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
-        className="h-12 w-full rounded-lg border-2 border-line bg-surface px-3.5 text-lg text-ink placeholder:text-muted aria-invalid:border-bad"
+        className="h-12 w-full rounded-md border border-line bg-field px-3.5 text-lg text-ink placeholder:text-muted hover:border-ink aria-invalid:border-bad"
         {...props}
       />
       {error ? (
@@ -54,7 +54,7 @@ export function ChoiceGroup<T extends string | number>(props: ChoiceGroupProps<T
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex min-h-12 items-center rounded-lg border-2 border-hairline bg-surface px-3 py-2 font-semibold has-checked:border-marigold-deep has-checked:bg-marigold has-checked:text-on-marigold has-disabled:cursor-not-allowed has-disabled:text-muted has-disabled:line-through has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus)"
+            className="flex min-h-12 items-center rounded-md border border-hairline bg-raised px-3 py-2 font-semibold hover:border-line has-checked:border-marigold-line has-checked:bg-fill has-checked:shadow-[inset_0_0_0_1px_var(--marigold-line)] has-disabled:border-hairline has-disabled:cursor-not-allowed has-disabled:text-muted has-disabled:line-through has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus)"
           >
             <input
               type="radio"

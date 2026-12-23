@@ -13,17 +13,21 @@ async function check(page: Page, screen: string): Promise<void> {
   expect(overflow, `${screen} scrolls sideways`).toBeLessThanOrEqual(0);
 }
 
-for (const colorScheme of ['light', 'dark'] as const) {
-  test(`every screen passes WCAG AA checks in ${colorScheme} mode, host wide and player at 360px`, async ({ browser }) => {
-    const options = { colorScheme, reducedMotion: 'reduce' as const };
+for (const theme of ['light', 'dark'] as const) {
+  test(`every screen passes WCAG AA checks in ${theme} mode, host wide and player at 360px`, async ({ browser }) => {
+    const options = { reducedMotion: 'reduce' as const };
     const wide = await browser.newContext({ ...options, viewport: { width: 1440, height: 810 } });
     const phone = await browser.newContext({ ...options, viewport: { width: 360, height: 640 } });
+    for (const context of [wide, phone]) {
+      await context.addInitScript((saved) => localStorage.setItem('quizgc:theme', saved), theme);
+    }
     const host = await wide.newPage();
     const ana = await phone.newPage();
     const both = (screen: string) => Promise.all([check(host, `host ${screen}`), check(ana, `phone ${screen}`)]);
 
     await Promise.all([host.goto('/'), ana.goto('/')]);
     await both('home');
+    await expect(ana.locator('html')).toHaveCSS('color-scheme', theme);
     await ana.goto('/room/BCDFG');
     await expect(ana.getByRole('heading', { name: 'No such room' })).toBeVisible();
     await check(ana, 'phone not found');
@@ -62,7 +66,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await check(host, 'host end dialog');
     await host.getByRole('dialog').getByRole('button', { name: 'End game' }).click();
     await expect(ana.getByRole('heading', { name: /wins!$/ })).toBeVisible();
+    await expect(ana.getByRole('heading', { name: /^You earned \d+ XP/ })).toBeVisible();
     await both('final');
+    // The host only presented, so theirs is the empty version.
+    await Promise.all([host.goto('/progress'), ana.goto('/progress')]);
+    await expect(ana.getByRole('heading', { name: 'Latest games' })).toBeVisible();
+    await expect(host.getByRole('link', { name: 'Play a game' })).toBeVisible();
+    await both('progress');
     await Promise.all([wide.close(), phone.close()]);
   });
 }

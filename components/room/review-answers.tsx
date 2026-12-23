@@ -12,12 +12,12 @@ interface ReviewAnswersProps {
 export function ReviewAnswers({ review, youId, connection }: ReviewAnswersProps) {
   if (review.length === 0) return null;
   return (
-    <section aria-labelledby="review-title" className="mt-9">
-      <h2 id="review-title" className="text-xl font-extrabold">
+    <section aria-labelledby="review-title" className="panel p-5 sm:p-6">
+      <h2 id="review-title" className="font-display text-xl">
         Review answers
       </h2>
       <p className="text-muted">Only you see this. Overrule an answer and every score updates.</p>
-      <div className="mt-3 divide-y-2 divide-hairline border-y-2 border-hairline">
+      <div className="mt-3 divide-y divide-hairline border-t border-hairline">
         {review.map((reveal) => (
           <details key={reveal.roundIndex}>
             <summary className="min-h-12 content-center py-2 font-bold">

@@ -7,17 +7,17 @@ import type { TimerView } from '@/types/events';
 
 const LAST_SECONDS = 5;
 
-interface BulbTimerProps {
+interface RoundTimerProps {
   timer: TimerView | null;
   receivedAt: number;
   paused: boolean;
-  /** Bulbs to draw, one per second of the question. */
+  /** Segments to draw, one per second of the question. */
   seconds: number;
   running: boolean;
 }
 
-/** The question clock: a row of marquee bulbs that go out one second at a time. */
-export function BulbTimer({ timer, receivedAt, paused, seconds, running }: BulbTimerProps) {
+/** The question clock: an energy bar that loses one segment a second. */
+export function RoundTimer({ timer, receivedAt, paused, seconds, running }: RoundTimerProps) {
   const remainingMs = useRemainingMs(timer, receivedAt, paused);
   const left = running ? Math.ceil(remainingMs / 1000) : 0;
   const urgent = running && left > 0 && left <= LAST_SECONDS;
@@ -26,7 +26,7 @@ export function BulbTimer({ timer, receivedAt, paused, seconds, running }: BulbT
     if (urgent && !paused) playSound('tick');
   }, [left, urgent, paused]);
 
-  // Long timers wrap into two rows on phones, or the bulbs would be specks.
+  // Long timers wrap into two rows on phones, or the segments would be specks.
   const columns = {
     '--columns': seconds,
     '--phone-columns': seconds > 15 ? Math.ceil(seconds / 2) : seconds,
@@ -37,19 +37,19 @@ export function BulbTimer({ timer, receivedAt, paused, seconds, running }: BulbT
       <div
         role="timer"
         aria-label={`${left} seconds left`}
-        className={`min-w-[2ch] text-right font-display text-[clamp(2.5rem,9vw,6rem)] leading-none tabular-nums ${urgent ? 'text-marigold' : ''}`}
+        className={`min-w-[2ch] font-display text-[clamp(2.5rem,9vw,6rem)] leading-none tabular-nums ${urgent ? 'text-hot' : ''}`}
       >
         {left}
       </div>
       <div
         aria-hidden
         style={columns}
-        className="grid flex-1 grid-cols-[repeat(var(--phone-columns),minmax(0,1.75rem))] gap-1 sm:grid-cols-[repeat(var(--columns),minmax(0,1.75rem))] sm:gap-1.5"
+        className="mr-1.5 grid flex-1 grid-cols-[repeat(var(--phone-columns),minmax(0,1fr))] gap-1 sm:grid-cols-[repeat(var(--columns),minmax(0,1fr))] sm:gap-1.5"
       >
         {Array.from({ length: seconds }, (_, i) => (
           <span
             key={i}
-            className={`aspect-square rounded-full transition-colors duration-200 ${i < left ? 'bg-marigold' : 'bg-stage-deep'}`}
+            className={`h-3 -skew-x-20 transition-colors duration-200 sm:h-6 ${i >= left ? 'bg-stage-deep' : urgent ? 'bg-hot' : 'bg-marigold'}`}
           />
         ))}
       </div>

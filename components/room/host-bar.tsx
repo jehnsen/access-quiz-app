@@ -25,7 +25,7 @@ export function HostBar({ connection, snapshot }: { connection: RoomConnection; 
 
   return (
     // Not sticky on phones: there it would cover the answer box.
-    <aside aria-label="Host controls" className="border-t-2 border-hairline bg-bg sm:sticky sm:bottom-0">
+    <aside aria-label="Host controls" className="border-t border-hairline bg-surface sm:sticky sm:bottom-0">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-3 py-3 sm:gap-3 sm:px-6">
         <Button variant="quiet" onClick={() => void run(paused ? 'resume' : 'pause')}>
           {paused ? 'Resume' : 'Pause'}

@@ -12,7 +12,7 @@ import {
 import { Button } from './ui/button';
 import { Field } from './ui/field';
 
-export function CodeForm() {
+export function CodeForm({ hint }: { hint?: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
 
@@ -24,7 +24,7 @@ export function CodeForm() {
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-wrap items-start gap-3" noValidate>
+    <form onSubmit={submit} noValidate>
       <Field
         label="Have a room code?"
         name="code"
@@ -32,6 +32,7 @@ export function CodeForm() {
         autoCapitalize="characters"
         spellCheck={false}
         placeholder="H7KPX"
+        hint={hint}
         error={error}
         onChange={({ currentTarget }) => {
           setError(null);
@@ -39,9 +40,9 @@ export function CodeForm() {
           const linked = roomCodeFromLink(currentTarget.value);
           if (linked) currentTarget.value = linked;
         }}
-        className="min-w-44 flex-1 [&_input]:uppercase [&_input]:tracking-widest"
+        className="mb-4 [&_input]:uppercase [&_input]:tracking-widest"
       />
-      <Button type="submit" variant="quiet" className="mt-[1.875rem]">
+      <Button type="submit" variant="quiet" className="w-full text-lg">
         Join room
       </Button>
     </form>

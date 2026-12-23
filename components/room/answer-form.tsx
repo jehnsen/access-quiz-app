@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import type { RoomConnection } from '@/components/client/room-connection';
 import { playSound } from '@/components/client/sound';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { formatSeconds } from '@/lib/game/results';
 import { MAX_ANSWER_LENGTH } from '@/lib/game/settings';
 import type { RoomSnapshot } from '@/types/events';
@@ -22,14 +23,19 @@ export function AnswerForm({ connection, snapshot, online }: AnswerFormProps) {
 
   if (you.answer) {
     return (
-      <div className="animate-pop rounded-xl bg-surface p-4 sm:p-6">
-        <p className="text-muted">You answered in {formatSeconds(you.answer.responseMs)}</p>
-        <p className="mt-1 text-2xl font-extrabold sm:text-3xl">{you.answer.text}</p>
+      <div className="flex animate-pop items-center gap-4 panel p-4 sm:p-5">
+        <span className="grid size-12 shrink-0 place-items-center cut-12 bg-ion-bg text-ion">
+          <Icon name="lock" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-muted">You answered in {formatSeconds(you.answer.responseMs)}</p>
+          <p className="text-2xl font-extrabold sm:text-3xl">{you.answer.text}</p>
+        </div>
       </div>
     );
   }
   if (phase === 'locked') {
-    return <p className="rounded-xl bg-surface p-4 text-xl font-bold sm:p-6">Time is up. You did not answer.</p>;
+    return <p className="panel p-4 text-xl font-bold sm:p-6">Time is up. You did not answer.</p>;
   }
 
   const open = phase === 'question' && !paused && online;
@@ -63,7 +69,7 @@ export function AnswerForm({ connection, snapshot, online }: AnswerFormProps) {
           autoCapitalize="none"
           spellCheck={false}
           enterKeyHint="send"
-          className="h-16 min-w-0 flex-1 rounded-xl border-3 border-marigold-deep bg-surface px-4 text-xl font-bold placeholder:font-medium placeholder:text-muted sm:h-20 sm:text-3xl"
+          className="h-16 min-w-0 flex-1 rounded-md border-2 border-marigold-line bg-field px-4 text-xl font-bold placeholder:font-medium placeholder:text-muted sm:h-20 sm:text-3xl"
         />
         <Button type="submit" className="h-16 sm:h-20 sm:px-8 sm:text-xl" disabled={!open || sending || text.trim() === ''}>
           Lock in

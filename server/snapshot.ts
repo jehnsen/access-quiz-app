@@ -1,4 +1,5 @@
 import { currentRoundIndex } from '../lib/game/machine';
+import type { RecapEntry } from '../lib/game/progress';
 import { computeStandings, fastestCorrectAnswer, roundScore, type ScoredPlayer } from '../lib/game/scoring';
 import type { QuestionPack, Round } from '../lib/game/types';
 import type {
@@ -55,6 +56,8 @@ function revealView(room: Room, round: Round, roundIndex: number): RevealView {
     .map(({ id }) => nicknameOf(room, id));
   return {
     roundIndex,
+    category: round.question.category,
+    difficulty: round.question.difficulty,
     question: round.question.question,
     correctAnswer: round.question.answers[0]!,
     explanation: round.question.explanation,
@@ -62,6 +65,25 @@ function revealView(room: Room, round: Round, roundIndex: number): RevealView {
     answers,
     blanks,
   };
+}
+
+/** Only called for finished games, where every round left is revealed. */
+function recapFor(room: Room, participant: Participant): RecapEntry[] {
+  const { rounds, secondsPerQuestion } = room.game;
+  return rounds.flatMap((round, roundIndex): RecapEntry[] => {
+    if (!round.revealed || round.skipped || roundIndex < participant.activeFromRound) return [];
+    const { category, difficulty, question, answers, explanation } = round.question;
+    const submission = round.submissions[participant.id];
+    const answer = submission
+      ? {
+          text: submission.text,
+          responseMs: submission.responseMs,
+          correct: submission.correct,
+          points: roundScore(rounds, roundIndex, participant.id, secondsPerQuestion * 1000).points,
+        }
+      : null;
+    return [{ roundIndex, category, difficulty, question, correctAnswer: answers[0]!, explanation, answer }];
+  });
 }
 
 function roundView(room: Room): RoundView | null {
@@ -140,6 +162,7 @@ export function snapshotBuilder(room: Room, packs: readonly QuestionPack[], now:
 
   const shared = {
     code: room.code,
+    gameId: room.gameId,
     phase: game.phase,
     paused: game.pausedAt !== null,
     timer: timerView(room, now),
@@ -171,6 +194,7 @@ export function snapshotBuilder(room: Room, packs: readonly QuestionPack[], now:
     return {
       ...shared,
       review: isHost ? review : null,
+      recap: game.phase === 'finished' && participant.isPlayer ? recapFor(room, participant) : null,
       you: {
         id: participant.id,
         nickname: participant.nickname,

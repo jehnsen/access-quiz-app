@@ -61,6 +61,28 @@ Choices made where the brief was open, contradictory or silent.
   letters and digits, unique among open rooms. A name is easier to guess than a
   random code, so a stranger who guesses it can join.
 
+## Progress
+
+- **Progress lives in the browser**, because there are no accounts. Players can
+  edit it, so it is only shown to themselves and never affects a game.
+- **XP is derived, like scores.** Only finished games are stored, so an answer
+  overruled on the results screen also corrects XP and achievements.
+- **A place pays only if somebody finished below it**, so playing alone earns XP
+  for answers but never counts as a win.
+- **Only finished games count.** Leaving before the results screen earns nothing,
+  and neither does watching without answering.
+- **Windows of one browser share one progress**, although they are separate
+  players. Each window's game is added to it.
+- **No standing at the last reveal.** Your place is shown during questions only,
+  so the podium stays a surprise.
+
+## Look
+
+- **Dark is the default** whatever the system prefers. The light mode is a choice
+  that each browser remembers.
+- **Text sits on flat colors only.** axe cannot check contrast on gradients.
+- **Cut corners use `corner-shape`**; browsers without it show round ones.
+
 ## Custom packs
 
 - One custom pack per room; a new one replaces it. 5 to 200 questions.

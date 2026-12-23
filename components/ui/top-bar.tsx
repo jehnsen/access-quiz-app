@@ -1,56 +1,85 @@
 'use client';
 
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { setSoundOn, setTheme, useSoundOn, useTheme } from '@/components/client/preferences';
 import { playSound } from '@/components/client/sound';
+import { Icon } from './icon';
 
-const ICON_BUTTON = 'grid size-11 shrink-0 place-items-center rounded-lg text-ink hover:bg-sunken';
+const ICON_BUTTON = 'grid size-11 shrink-0 place-items-center rounded-md text-muted hover:bg-raised hover:text-ink';
 
-function Icon({ path }: { path: string }) {
+const PAGES = [
+  { href: '/', label: 'Play' },
+  { href: '/progress', label: 'Progress' },
+] as const;
+
+function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <svg aria-hidden viewBox="0 0 24 24" className="size-6 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d={path} />
-    </svg>
+    <span className="flex shrink-0 items-center gap-2.5">
+      <svg aria-hidden viewBox="0 0 32 32" className="size-8">
+        <path d="M2 2h22l6 6v22H8l-6-6z" className="fill-stage" />
+        <path d="M10 7h14v11l-4 4 3 4h-5l-2-3H8V9z M13 11.5v7h5l2-2v-5z" className="fill-marigold" fillRule="evenodd" />
+      </svg>
+      <span className={`font-display text-xl ${compact ? 'max-sm:sr-only' : ''}`}>QuizGC</span>
+    </span>
   );
 }
 
-const SPEAKER = 'M11 5 6 9H3v6h3l5 4z';
-const SOUND_ON = `${SPEAKER} M15.5 9a4 4 0 0 1 0 6 M18.5 6.5a8 8 0 0 1 0 11`;
-const SOUND_OFF = `${SPEAKER} M16 9.5l5 5 M21 9.5l-5 5`;
-const SUN = 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.4 1.4 M17.6 17.6 19 19 M19 5l-1.4 1.4 M6.4 17.6 5 19';
-const MOON = 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z';
+interface TopBarProps {
+  /** Links to the other pages. Left out in rooms, where a stray tap would leave the game. */
+  nav?: boolean;
+  children?: ReactNode;
+}
 
-export function TopBar({ children }: { children?: ReactNode }) {
+export function TopBar({ nav = false, children }: TopBarProps) {
   const soundOn = useSoundOn();
   const theme = useTheme();
+  const pathname = usePathname();
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
 
   return (
-    <header className="mx-auto flex w-full max-w-7xl items-center gap-2 px-4 py-2.5 sm:px-6">
-      <span className="shrink-0 font-display text-lg sm:text-xl">QuizGC</span>
-      <div className="ml-auto flex min-w-0 items-center gap-1">
-        {children}
-        <button
-          type="button"
-          className={ICON_BUTTON}
-          aria-label="Sound effects"
-          aria-pressed={soundOn}
-          title={soundOn ? 'Mute sound effects' : 'Turn on sound effects'}
-          onClick={() => {
-            setSoundOn(!soundOn);
-            playSound('go');
-          }}
-        >
-          <Icon path={soundOn ? SOUND_ON : SOUND_OFF} />
-        </button>
-        <button
-          type="button"
-          className={ICON_BUTTON}
-          aria-label={theme ? `Switch to ${nextTheme} mode` : 'Switch color mode'}
-          onClick={() => setTheme(nextTheme)}
-        >
-          <Icon path={theme === 'dark' ? SUN : MOON} />
-        </button>
+    <header className="border-b border-hairline bg-surface">
+      <div className="mx-auto flex min-h-14 w-full max-w-7xl items-center gap-3 px-3 sm:gap-6 sm:px-6">
+        <Logo compact={nav} />
+        {nav && (
+          <nav aria-label="Pages" className="flex self-stretch">
+            {PAGES.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={pathname === href ? 'page' : undefined}
+                className="-mb-px flex items-center border-b-2 border-transparent px-3 font-semibold text-muted hover:text-ink aria-[current]:border-marigold-line aria-[current]:text-ink sm:px-4"
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
+        <div className="ml-auto flex min-w-0 items-center gap-1">
+          {children}
+          <button
+            type="button"
+            className={ICON_BUTTON}
+            aria-label="Sound effects"
+            aria-pressed={soundOn}
+            title={soundOn ? 'Mute sound effects' : 'Turn on sound effects'}
+            onClick={() => {
+              setSoundOn(!soundOn);
+              playSound('go');
+            }}
+          >
+            <Icon name={soundOn ? 'soundOn' : 'soundOff'} />
+          </button>
+          <button
+            type="button"
+            className={ICON_BUTTON}
+            aria-label={theme ? `Switch to ${nextTheme} mode` : 'Switch color mode'}
+            onClick={() => setTheme(nextTheme)}
+          >
+            <Icon name={theme === 'light' ? 'moon' : 'sun'} />
+          </button>
+        </div>
       </div>
     </header>
   );

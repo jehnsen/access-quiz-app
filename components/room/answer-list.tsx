@@ -16,7 +16,7 @@ export function AnswerList({ reveal, youId, hostConnection }: AnswerListProps) {
   return (
     <>
       {answers.length > 0 && (
-        <ul className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {answers.map((answer, i) => (
             <Bubble key={answer.playerId} {...answer} you={answer.playerId === youId} order={i}>
               {hostConnection && !skipped && (

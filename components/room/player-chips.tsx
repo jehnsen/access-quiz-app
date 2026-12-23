@@ -1,3 +1,5 @@
+import { Avatar } from '@/components/ui/avatar';
+import { Icon } from '@/components/ui/icon';
 import type { PlayerView } from '@/types/events';
 
 interface PlayerChipsProps {
@@ -21,12 +23,20 @@ export function PlayerChips({ players, youId, answeredIds }: PlayerChipsProps) {
         return (
           <li
             key={id}
-            className={`animate-pop rounded-full px-3.5 py-1.5 font-bold sm:text-lg ${answered ? 'bg-marigold text-on-marigold' : 'bg-surface text-ink'}`}
+            className={`flex animate-pop items-center gap-2.5 rounded-md border py-1.5 pr-3.5 pl-1.5 font-bold ${answered ? 'border-ion bg-ion-bg' : 'border-hairline bg-surface'}`}
           >
-            {answered && <span aria-hidden>✓ </span>}
-            {nickname}
-            {notes.length > 0 && <span className="font-medium"> ({notes.join(', ')})</span>}
-            {answered && <span className="sr-only"> has answered</span>}
+            {answered ? (
+              <span className="grid size-8 shrink-0 place-items-center text-ion">
+                <Icon name="lock" className="size-5" />
+              </span>
+            ) : (
+              <Avatar name={nickname} />
+            )}
+            <span>
+              {nickname}
+              {notes.length > 0 && <span className="font-medium text-muted"> ({notes.join(', ')})</span>}
+              {answered && <span className="sr-only"> has answered</span>}
+            </span>
           </li>
         );
       })}

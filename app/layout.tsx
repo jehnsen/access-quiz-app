@@ -1,5 +1,5 @@
 import '@fontsource-variable/hanken-grotesk/wght.css';
-import '@fontsource/bowlby-one/400.css';
+import '@fontsource/saira-semi-condensed/800.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { THEME_SCRIPT } from '@/components/client/theme-script';
@@ -15,7 +15,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   // Keeps the question visible above the on-screen keyboard.
   interactiveWidget: 'resizes-content',
-  themeColor: '#0f4a42',
+  themeColor: '#070e10',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

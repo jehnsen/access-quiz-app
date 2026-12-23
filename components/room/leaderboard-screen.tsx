@@ -1,18 +1,19 @@
 import type { ScreenProps } from './room';
 import { ReviewAnswers } from './review-answers';
-import { StandingsList } from './standings-list';
+import { gapText, StandingsList } from './standings-list';
 
 export function LeaderboardScreen({ connection, snapshot }: ScreenProps) {
   const { standings, round, you, review } = snapshot;
+  const left = round ? round.total - round.index - 1 : 0;
+  const gap = gapText(standings, you.id);
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-3 pt-3 pb-6 sm:px-6">
-      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4">
-        <h1 className="font-display text-3xl sm:text-5xl">Leaderboard</h1>
-        {round && (
-          <p className="text-lg text-muted">
-            {round.total - round.index - 1 === 1 ? '1 question left' : `${round.total - round.index - 1} questions left`}
-          </p>
-        )}
+    <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-3 py-6 sm:px-6 sm:py-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h1 className="font-display text-4xl sm:text-6xl">Leaderboard</h1>
+        <div className="flex flex-wrap gap-x-5 text-lg text-muted">
+          {gap && <p>You are {gap}</p>}
+          {round && <p>{left === 1 ? '1 question left' : `${left} questions left`}</p>}
+        </div>
       </div>
       {standings.length > 0 ? (
         <StandingsList standings={standings} youId={you.id} live />

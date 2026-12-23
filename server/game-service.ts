@@ -117,6 +117,7 @@ export class GameService {
       secondsPerQuestion: DEFAULT_SECONDS_PER_QUESTION,
       customPack: null,
       usedQuestions: [],
+      gameId: randomUUID(),
       game: createGame(now),
     };
     if (chosenCode) {
@@ -383,6 +384,7 @@ export class GameService {
       now,
     );
     if (!started.ok) return started;
+    room.gameId = randomUUID();
 
     // Once every question has been used, only the latest game counts as "used".
     const keys = questions.map(({ id }) => prefix + id);

@@ -43,7 +43,7 @@ function Screen(props: ScreenProps) {
 
 function Banner({ children }: { children: React.ReactNode }) {
   return (
-    <div role="status" className="bg-fill px-4 py-2.5 text-center font-bold text-ink">
+    <div role="status" className="border-b border-marigold-line bg-fill px-4 py-2.5 text-center font-bold text-ink">
       {children}
     </div>
   );
@@ -101,7 +101,7 @@ export function Room({ code }: { code: string }) {
       <TopBar>
         {view.name === 'room' && (
           <span className="mr-1 truncate text-muted">
-            Room <strong className="tracking-widest text-ink">{code}</strong>
+            Room <strong className="font-display tracking-widest text-ink">{code}</strong>
           </span>
         )}
       </TopBar>

@@ -208,16 +208,18 @@ test('a pasted CSV pack is checked, previewed and played', async ({ context, pag
   await expect(ana.getByText(/^Correct! You get/)).toBeVisible();
 });
 
-test('sound starts muted, and the theme choice survives a reload without a flash', async ({ page }) => {
+test('sound starts muted, dark is the default, and the theme choice survives a reload without a flash', async ({ page }) => {
   await page.goto('/');
   const sound = page.getByRole('button', { name: 'Sound effects' });
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
   await sound.click();
   await expect(sound).toHaveAttribute('aria-pressed', 'true');
 
-  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  // The test browser prefers light, so this is the app's own choice.
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await page.getByRole('button', { name: 'Switch to light mode' }).click();
   await page.reload({ waitUntil: 'commit' });
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.getByRole('button', { name: 'Switch to dark mode' })).toBeVisible();
   await expect(sound).toHaveAttribute('aria-pressed', 'true');
 });

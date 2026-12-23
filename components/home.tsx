@@ -6,6 +6,7 @@ import { isRoomCode, normalizeRoomCode, ROOM_CODE_MAX_LENGTH, ROOM_CODE_MIN_LENG
 import { saveSession } from './client/session';
 import { connect, send } from './client/socket';
 import { CodeForm } from './code-form';
+import { PlayerCard } from './progress/player-card';
 import { Bubble } from './room/bubble';
 import { Button } from './ui/button';
 import { Field } from './ui/field';
@@ -46,56 +47,63 @@ export function Home() {
 
   return (
     <>
-      <TopBar />
-      <main className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-14">
-        <div>
-          <h1 className="font-display text-[clamp(2.25rem,7vw,4.25rem)] leading-[1.05]">Type fast. Spell it close enough.</h1>
-          <p className="mt-5 max-w-prose text-xl text-muted">
-            A live quiz for your team. Everyone types an answer, and nobody sees yours until time is up.
-          </p>
-          <div className="mt-8 max-w-md space-y-6">
-            <form onSubmit={(event) => void createRoom(event)} noValidate>
-              <Field
-                label="Room name (optional)"
-                name="roomName"
-                hint="Players type it to join. Leave it empty for a random code."
-                error={nameError}
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                maxLength={ROOM_CODE_MAX_LENGTH}
-                onChange={() => setNameError(null)}
-                className="mb-4 [&_input]:uppercase [&_input]:tracking-widest"
-              />
-              <Button type="submit" className="min-h-16 w-full text-xl" disabled={creating}>
-                {creating ? 'Creating room…' : 'Create room'}
-              </Button>
-              {error && (
-                <p role="alert" className="mt-2 font-semibold text-bad">
-                  {error}
-                </p>
-              )}
-            </form>
-            <CodeForm />
+      <TopBar nav />
+      <main className="mx-auto w-full max-w-7xl space-y-4 px-3 py-4 sm:px-6 sm:py-6">
+        <section className="stage grid gap-8 cut-28 p-5 sm:p-8 lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:p-10">
+          <div>
+            <h1 className="font-display text-[clamp(2.25rem,4.7vw,4.25rem)] leading-none">
+              <span className="block">Type fast. </span>
+              <span className="block">Spell it close enough.</span>
+            </h1>
+            <p className="mt-4 max-w-prose text-lg text-stage-muted sm:text-xl">
+              A live quiz for your team. Everyone types an answer, and nobody sees yours until time is up.
+            </p>
+            <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:gap-5">
+              <form onSubmit={(event) => void createRoom(event)} className="panel p-4 text-ink sm:p-5" noValidate>
+                <Field
+                  label="Room name (optional)"
+                  name="roomName"
+                  hint="Leave it empty for a random code."
+                  error={nameError}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  maxLength={ROOM_CODE_MAX_LENGTH}
+                  onChange={() => setNameError(null)}
+                  className="mb-4 [&_input]:uppercase [&_input]:tracking-widest"
+                />
+                <Button type="submit" className="w-full text-lg" disabled={creating}>
+                  {creating ? 'Creating room…' : 'Create room'}
+                </Button>
+                {error && (
+                  <p role="alert" className="mt-2 font-semibold text-bad">
+                    {error}
+                  </p>
+                )}
+              </form>
+              <div className="panel p-4 text-ink sm:p-5">
+                <CodeForm hint="Or paste the invite link." />
+              </div>
+            </div>
           </div>
-        </div>
 
-        <figure className="stage rounded-xl p-5 sm:p-7" aria-label="Example of a finished question">
-          <p className="text-stage-muted">Astronomy</p>
-          <p className="mt-1 text-2xl font-extrabold leading-snug">
-            Which planet has a storm called the Great Red Spot?
-          </p>
-          <ul className="mt-5 space-y-3">
-            <Bubble nickname="Lester" text="mars" responseMs={2100} correct={false} points={0} />
-            <Bubble nickname="Chris" text="my forehead" responseMs={3400} correct={false} points={0} />
-            <Bubble nickname="Jeorgee" text="jupitar" responseMs={4000} correct points={867} />
-          </ul>
-        </figure>
+          <figure className="self-center" aria-label="Example of a finished question">
+            <p className="text-stage-muted">Astronomy</p>
+            <p className="mt-1 text-2xl font-extrabold leading-snug">Which planet has a storm called the Great Red Spot?</p>
+            <ul className="mt-5 space-y-2.5">
+              <Bubble nickname="Lester" text="mars" responseMs={2100} correct={false} points={0} />
+              <Bubble nickname="Chris" text="my forehead" responseMs={3400} correct={false} points={0} />
+              <Bubble nickname="Jeorgee" text="jupitar" responseMs={4000} correct points={867} />
+            </ul>
+          </figure>
+        </section>
 
-        <ul className="grid gap-x-8 gap-y-4 border-t-2 border-hairline pt-7 sm:grid-cols-3 lg:col-span-2">
+        <PlayerCard />
+
+        <ul className="grid gap-x-8 gap-y-4 px-1 py-4 sm:grid-cols-3">
           {RULES.map(([title, text]) => (
             <li key={title}>
-              <h2 className="text-lg font-extrabold">{title}</h2>
+              <h2 className="font-display text-lg">{title}</h2>
               <p className="text-muted">{text}</p>
             </li>
           ))}

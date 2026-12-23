@@ -29,7 +29,7 @@ const MAX_SHOWN_ERRORS = 20;
 
 function Errors({ errors }: { errors: PackError[] }) {
   return (
-    <div role="alert" className="rounded-lg bg-bad-bg p-4">
+    <div role="alert" className="rounded-md border border-bad bg-bad-bg p-4">
       <p className="font-bold">
         {errors.length === 1 ? '1 thing to fix' : `${errors.length} things to fix`}
       </p>
@@ -58,7 +58,7 @@ function Preview({ questions }: { questions: Question[] }) {
         <label className="flex min-h-11 items-center gap-2 font-semibold">
           <input
             type="checkbox"
-            className="size-5 accent-(--stage)"
+            className="size-5 accent-marigold"
             checked={showAnswers}
             onChange={(event) => setShowAnswers(event.target.checked)}
           />
@@ -68,7 +68,7 @@ function Preview({ questions }: { questions: Question[] }) {
       <ol
         tabIndex={0}
         aria-label="Question preview"
-        className="max-h-64 list-decimal divide-y divide-hairline overflow-y-auto rounded-lg bg-surface py-1 pr-4 pl-11"
+        className="max-h-64 list-decimal divide-y divide-hairline overflow-y-auto rounded-md border border-hairline bg-surface py-1 pr-4 pl-11"
       >
         {questions.map(({ id, question, answers, reject = [], category, difficulty, type }) => (
           <li key={id} className="py-2">
@@ -164,7 +164,7 @@ export function PackDialog({ connection, onClose }: PackDialogProps) {
               type="file"
               accept=".json,.csv,.tsv,.txt"
               onChange={(event) => void openFile(event)}
-              className="w-full file:mr-3 file:min-h-12 file:rounded-lg file:border-0 file:bg-sunken file:px-4 file:font-bold file:text-ink"
+              className="w-full file:mr-3 file:min-h-12 file:rounded-md file:border-0 file:bg-raised file:px-4 file:font-bold file:text-ink"
             />
           </div>
         </div>
@@ -178,7 +178,7 @@ export function PackDialog({ connection, onClose }: PackDialogProps) {
             spellCheck={false}
             value={content}
             onChange={(event) => edit(event.target.value)}
-            className="w-full rounded-lg border-2 border-line bg-surface p-3 font-mono text-sm"
+            className="w-full rounded-md border border-line bg-field p-3 font-mono text-sm"
           />
           <details className="mt-1">
             <summary className="min-h-11 content-center font-semibold">What should it look like?</summary>
@@ -187,7 +187,7 @@ export function PackDialog({ connection, onClose }: PackDialogProps) {
                 ? 'The first row names the columns. Only question, answers and explanation are required. Separate several answers with |. Cells copied from Excel work too.'
                 : 'A list of questions. Only question, answers and explanation are required.'}
             </p>
-            <pre tabIndex={0} aria-label="Example" className="mt-2 overflow-x-auto rounded-lg bg-surface p-3 text-sm">
+            <pre tabIndex={0} aria-label="Example" className="mt-2 overflow-x-auto rounded-md bg-sunken p-3 text-sm">
               {EXAMPLES[format]}
             </pre>
           </details>

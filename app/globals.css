@@ -1,63 +1,81 @@
 @import 'tailwindcss';
 
 /*
- * Palette: a pine-green stage lit by marigold bulbs, on pale mint by day and
- * deep pine by night. Text pairs meet WCAG AA; tests/e2e checks this with axe.
+ * Palette: a dark petrol arena. Each accent has one job: marigold is for actions
+ * and the clock, ion blue for XP and progress, green and coral for verdicts.
+ * Dark is the default; light is there for bright meeting rooms. Text sits on
+ * flat colors only, so that axe can check its contrast in tests/e2e.
  */
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#e9f1ec, #081b18);
-  --surface: light-dark(#ffffff, #102a26);
-  --sunken: light-dark(#d8e5dd, #0c221e);
-  --ink: light-dark(#0f2e29, #eef6f1);
-  --muted: light-dark(#45605a, #a3bdb4);
-  --line: light-dark(#6b867e, #5f7d74);
-  --hairline: light-dark(#c4d5cc, #21433c);
-  --stage: light-dark(#0f4a42, #134f46);
-  --stage-deep: light-dark(#0a3832, #0c3a33);
-  --stage-ink: #f4faf6;
-  --stage-muted: #b5d3c9;
+  color-scheme: dark;
+  --bg: light-dark(#eaf0ef, #070e10);
+  --surface: light-dark(#ffffff, #0f1a1d);
+  --raised: light-dark(#f2f6f5, #17262a);
+  --sunken: light-dark(#d9e4e1, #0a1315);
+  --field: light-dark(#ffffff, #0a1315);
+  --ink: light-dark(#0d2022, #edf4f2);
+  --muted: light-dark(#466060, #9cb0ae);
+  --line: light-dark(#6c8582, #5f7a78);
+  --hairline: light-dark(#c7d5d2, #203236);
+  --stage: light-dark(#103537, #0d2829);
+  --stage-deep: light-dark(#0a2527, #071819);
+  --stage-line: light-dark(#2b5b5c, #1e4746);
+  --stage-ink: #f3faf7;
+  --stage-muted: #a5c6bf;
   --marigold: #ffb81c;
-  --marigold-deep: #c98600;
+  --marigold-bright: #ffc94d;
+  --marigold-line: light-dark(#a86f00, #ffb81c);
   --on-marigold: #1f1a05;
-  --fill: light-dark(#ffe2a0, #54410f);
-  --good: light-dark(#0b6b47, #7fdcae);
-  --good-bg: light-dark(#c9ecd8, #17443a);
-  --bad: light-dark(#b32d17, #ff9d88);
-  --bad-bg: light-dark(#fbdcd4, #4a231b);
-  --focus: light-dark(#0f2e29, #ffb81c);
+  --fill: light-dark(#ffe9bb, #2e260e);
+  --ion: light-dark(#0b6795, #6fcbf5);
+  --ion-bg: light-dark(#cfe7f4, #12303e);
+  --good: light-dark(#0b6b47, #74dca8);
+  --good-bg: light-dark(#cdeedd, #0f3529);
+  --bad: light-dark(#b32d17, #ff9a86);
+  --bad-bg: light-dark(#fbdcd4, #3f1d18);
+  --hot: #ff7d5e;
+  --silver: #d3dedd;
+  --bronze: #dd9d6c;
+  --focus: light-dark(#0d2022, #ffb81c);
 }
 :root[data-theme='light'] {
   color-scheme: light;
-}
-:root[data-theme='dark'] {
-  color-scheme: dark;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-raised: var(--raised);
   --color-sunken: var(--sunken);
+  --color-field: var(--field);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-hairline: var(--hairline);
   --color-stage: var(--stage);
   --color-stage-deep: var(--stage-deep);
+  --color-stage-line: var(--stage-line);
   --color-stage-ink: var(--stage-ink);
   --color-stage-muted: var(--stage-muted);
   --color-marigold: var(--marigold);
-  --color-marigold-deep: var(--marigold-deep);
+  --color-marigold-bright: var(--marigold-bright);
+  --color-marigold-line: var(--marigold-line);
   --color-on-marigold: var(--on-marigold);
   --color-fill: var(--fill);
+  --color-ion: var(--ion);
+  --color-ion-bg: var(--ion-bg);
   --color-good: var(--good);
   --color-good-bg: var(--good-bg);
   --color-bad: var(--bad);
   --color-bad-bg: var(--bad-bg);
+  --color-hot: var(--hot);
+  --color-silver: var(--silver);
+  --color-bronze: var(--bronze);
   --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
-  --font-display: 'Bowlby One', 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-display: 'Saira Semi Condensed', 'Hanken Grotesk Variable', system-ui, sans-serif;
   --animate-pop: pop 260ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
   --animate-rise: rise 480ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  --animate-charge: charge 900ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-chase: chase 1.2s linear infinite;
 }
 
@@ -70,6 +88,11 @@
 @keyframes rise {
   from {
     transform: scaleY(0);
+  }
+}
+@keyframes charge {
+  from {
+    transform: scaleX(0);
   }
 }
 @keyframes chase {
@@ -105,14 +128,32 @@
     outline-offset: 3px;
   }
   dialog::backdrop {
-    background: rgb(4 18 15 / 0.7);
+    background: rgb(2 8 9 / 0.78);
   }
 }
 
+/* Two opposite corners cut off. Browsers without corner-shape get plain rounding. */
+@utility cut-* {
+  border-radius: 0.375rem;
+  @supports (corner-shape: bevel) {
+    border-radius: 3px calc(--value(integer) * 1px) 3px calc(--value(integer) * 1px);
+    corner-shape: bevel;
+  }
+}
+
+/* The arena: questions, answers, the podium. Dark in both color modes. */
 @utility stage {
   background: var(--stage);
   color: var(--stage-ink);
+  border: 1px solid var(--stage-line);
   --focus: var(--marigold);
+}
+
+/* Everything around it. */
+@utility panel {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 0.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

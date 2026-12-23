@@ -48,8 +48,8 @@ export function HostSettings({ connection, snapshot }: HostSettingsProps) {
   };
 
   return (
-    <section aria-labelledby="settings-title" className="space-y-6">
-      <h2 id="settings-title" className="text-2xl font-extrabold">
+    <section aria-labelledby="settings-title" className="panel space-y-6 self-start p-5 sm:p-6">
+      <h2 id="settings-title" className="font-display text-2xl">
         Set up the game
       </h2>
 
@@ -64,7 +64,7 @@ export function HostSettings({ connection, snapshot }: HostSettingsProps) {
             label: (
               <span>
                 {name}
-                <span className="block font-medium">{questionCount} questions</span>
+                <span className="block font-medium text-muted">{questionCount} questions</span>
               </span>
             ),
           }))}

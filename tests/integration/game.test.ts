@@ -145,6 +145,63 @@ describe('a full game', () => {
   });
 });
 
+describe('the recap', () => {
+  it('goes to each player once the game is over, with only the rounds they were in', async () => {
+    const { host, players, code } = await server.lobby('Ana');
+    const [ana] = players as [TestClient];
+    const lobbyGameId = ana.state!.gameId;
+    await host.control('start');
+    const first = await ana.phase('question', 0);
+    const { gameId } = first;
+    expect(gameId).not.toBe(lobbyGameId);
+    const late = server.connect();
+    await late.enter('room:join', { code, nickname: 'Late' });
+    await ana.answer(rightAnswer(first));
+    expect((await ana.phase('reveal', 0)).recap).toBeNull();
+    await host.control('next');
+    expect((await ana.phase('leaderboard')).recap).toBeNull();
+    await host.control('next');
+
+    await late.phase('question', 1);
+    await late.answer('a wrong guess');
+    await ana.answer('ana was wrong too');
+    await host.phase('reveal', 1);
+    await host.control('next');
+    await host.control('next');
+    await host.phase('question', 2);
+    await host.control('skip');
+    await host.control('end');
+
+    const anasRecap = (await ana.phase('finished')).recap!;
+    expect(anasRecap.map(({ roundIndex, answer }) => [roundIndex, answer?.correct])).toEqual([
+      [0, true],
+      [1, false],
+    ]);
+    expect(anasRecap[0]).toMatchObject({
+      category: 'Test',
+      difficulty: 'easy',
+      question: first.round!.question!.text,
+      correctAnswer: rightAnswer(first),
+      explanation: expect.stringMatching(/^Because/),
+    });
+    const latesRecap = (await late.phase('finished')).recap!;
+    expect(latesRecap.map(({ roundIndex, answer }) => [roundIndex, answer?.text])).toEqual([[1, 'a wrong guess']]);
+    expect((await host.phase('finished')).recap).toBeNull();
+
+    // Overruling after the end corrects the recap, and the game keeps its id.
+    const overrule = { hostToken: host.hostToken, roundIndex: 1, playerId: ana.state!.you.id, correct: true };
+    expect((await host.send('host:overrule', overrule)).ok).toBe(true);
+    const corrected = await ana.until(({ recap }) => recap?.[1]?.answer?.correct === true, 'the corrected recap');
+    expect(corrected.gameId).toBe(gameId);
+    expect(corrected.recap![1]!.answer!.points).toBeGreaterThanOrEqual(500);
+
+    await host.control('playAgain');
+    expect((await ana.phase('lobby')).recap).toBeNull();
+    await host.control('start');
+    expect((await ana.phase('countdown', 0)).gameId).not.toBe(gameId);
+  });
+});
+
 describe('joining', () => {
   it('refuses duplicate and invalid nicknames', async () => {
     const { code } = await server.lobby('Ana');

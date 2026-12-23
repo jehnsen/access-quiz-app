@@ -11,12 +11,12 @@ interface StatusScreenProps {
 export function StatusScreen({ title, text, busy = false, children }: StatusScreenProps) {
   return (
     <main className="mx-auto flex min-h-[80dvh] max-w-lg flex-col justify-center px-4 py-10">
-      <div className="stage rounded-xl p-6 sm:p-9">
-        <div aria-hidden className="mb-6 flex gap-2">
+      <div className="stage cut-28 p-6 sm:p-9">
+        <div aria-hidden className="mb-6 flex gap-1.5">
           {Array.from({ length: 10 }, (_, i) => (
             <span
               key={i}
-              className={`size-3 rounded-full ${busy ? 'animate-chase' : 'bg-stage-deep'}`}
+              className={`h-2.5 w-4 -skew-x-20 ${busy ? 'animate-chase' : 'bg-stage-deep'}`}
               style={{ animationDelay: `${i * 120}ms` }}
             />
           ))}
@@ -26,7 +26,7 @@ export function StatusScreen({ title, text, busy = false, children }: StatusScre
           {text}
         </p>
       </div>
-      {children && <div className="mt-5 flex flex-col gap-4">{children}</div>}
+      {children && <div className="panel mt-4 flex flex-col gap-4 p-5 sm:p-6">{children}</div>}
     </main>
   );
 }
