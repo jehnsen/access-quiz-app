@@ -5,13 +5,25 @@ import { InMemoryRoomStore } from '../../server/room-store';
 
 describe('readConfig', () => {
   it('uses defaults for missing and empty values', () => {
-    expect(readConfig({ PORT: '' })).toEqual({ PORT: 3000, HOST: '0.0.0.0', MAX_ROOMS: 500, MAX_PLAYERS_PER_ROOM: 50 });
+    expect(readConfig({ PORT: '', ALLOWED_ORIGINS: '' })).toEqual({
+      PORT: 3000,
+      HOST: '0.0.0.0',
+      MAX_ROOMS: 500,
+      MAX_PLAYERS_PER_ROOM: 50,
+      ALLOWED_ORIGINS: [],
+    });
   });
 
   it('reads numbers and names the variable that is wrong', () => {
     expect(readConfig({ PORT: '8080' }).PORT).toBe(8080);
     expect(() => readConfig({ PORT: 'abc' })).toThrow(/PORT/);
     expect(() => readConfig({ MAX_ROOMS: '0' })).toThrow(/MAX_ROOMS/);
+  });
+
+  it('reads origins the way browsers send them', () => {
+    const { ALLOWED_ORIGINS } = readConfig({ ALLOWED_ORIGINS: 'https://Quiz.example.com/, http://localhost:3000' });
+    expect(ALLOWED_ORIGINS).toEqual(['https://quiz.example.com', 'http://localhost:3000']);
+    expect(() => readConfig({ ALLOWED_ORIGINS: 'quiz.example.com' })).toThrow(/ALLOWED_ORIGINS/);
   });
 });
 

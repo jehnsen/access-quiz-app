@@ -1,12 +1,12 @@
 import { TIERS, type TierName } from '@/lib/game/progress';
 
 const COLORS: Record<TierName, string> = {
-  Rookie: '#a5c6bf',
-  Scholar: '#74dca8',
-  Specialist: '#6fcbf5',
-  Expert: '#c3b1f0',
-  Master: '#ffb81c',
-  Grandmaster: '#ff7d5e',
+  Rookie: '#bcc8f7',
+  Scholar: '#5fe6a4',
+  Specialist: '#4fe0f0',
+  Expert: '#c9a6ff',
+  Master: '#ffc233',
+  Grandmaster: '#ff8573',
 };
 
 interface RankEmblemProps {

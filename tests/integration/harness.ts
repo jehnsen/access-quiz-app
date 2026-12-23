@@ -131,6 +131,7 @@ export async function startTestServer(options: Partial<RealtimeOptions> = {}) {
 
   return {
     realtime,
+    url,
     connect,
     /** A lobby with a host and the named players, set to five questions. */
     async lobby(...nicknames: string[]) {

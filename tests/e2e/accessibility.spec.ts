@@ -52,6 +52,11 @@ for (const theme of ['light', 'dark'] as const) {
     // The timer, question and answer box must fit a small phone together.
     const box = await ana.getByRole('button', { name: 'Lock in' }).boundingBox();
     expect(box!.y + box!.height).toBeLessThan(640);
+    await ana.getByRole('button', { name: 'Leave room' }).click();
+    await check(ana, 'phone leave dialog');
+    await ana.getByRole('button', { name: 'Stay' }).click();
+    await expect(ana.getByRole('dialog')).toBeHidden();
+    await ana.getByLabel('Your answer').focus();
     await typeAnswer(ana, 'w'.repeat(100));
 
     await expect(ana.getByRole('heading', { name: 'What everyone said' })).toBeVisible();

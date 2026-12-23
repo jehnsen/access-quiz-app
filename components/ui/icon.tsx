@@ -14,7 +14,7 @@ const PATHS = {
   book: 'M12 6 9 4H3v14h6l3 2 3-2h6V4h-6z M12 6v14',
   lock: 'M5 11h14v10H5z M8 11V7l2-3h4l2 3v4',
   check: 'M4 12l5 6L20 6',
-  arrow: 'M5 12h14 M13 6l6 6-6 6',
+  leave: 'M14 4H5v16h9 M10 12h11 M17 8l4 4-4 4',
 } as const;
 
 export type IconName = keyof typeof PATHS;

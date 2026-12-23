@@ -6,7 +6,7 @@ interface ProgressBarProps {
   className?: string;
 }
 
-const TONES = { ion: ['bg-ion-bg', 'bg-ion'], good: ['bg-good-bg', 'bg-good'] } as const;
+const TONES = { ion: ['bg-ion-bg', 'charge'], good: ['bg-good-bg', 'bg-good'] } as const;
 
 /** Decorative: always put the same numbers next to it as text. */
 export function ProgressBar({ value, max, tone = 'ion', className = 'h-2' }: ProgressBarProps) {

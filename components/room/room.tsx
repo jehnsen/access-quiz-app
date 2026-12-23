@@ -12,6 +12,7 @@ import { FinalScreen } from './final-screen';
 import { HostBar } from './host-bar';
 import { JoinScreen } from './join-screen';
 import { LeaderboardScreen } from './leaderboard-screen';
+import { LeaveRoom } from './leave-room';
 import { Lobby } from './lobby';
 import { RevealScreen } from './reveal-screen';
 import { RoundScreen } from './round-screen';
@@ -98,11 +99,14 @@ export function Room({ code }: { code: string }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <TopBar>
+      <TopBar nav={view.name !== 'room' && view.name !== 'loading'}>
         {view.name === 'room' && (
-          <span className="mr-1 truncate text-muted">
-            Room <strong className="font-display tracking-widest text-ink">{code}</strong>
-          </span>
+          <>
+            <span className="mr-2 truncate text-muted">
+              Room <strong className="font-display tracking-widest text-ink">{code}</strong>
+            </span>
+            <LeaveRoom connection={connection} snapshot={view.snapshot} short />
+          </>
         )}
       </TopBar>
       {!online && <Banner>Connection lost. Reconnecting. Your score is safe.</Banner>}

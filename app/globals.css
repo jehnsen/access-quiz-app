@@ -1,42 +1,47 @@
 @import 'tailwindcss';
 
 /*
- * Palette: a dark petrol arena. Each accent has one job: marigold is for actions
- * and the clock, ion blue for XP and progress, green and coral for verdicts.
- * Dark is the default; light is there for bright meeting rooms. Text sits on
- * flat colors only, so that axe can check its contrast in tests/e2e.
+ * Palette: a night final under floodlights. Royal blue arena on a midnight page,
+ * and each accent has one job: gold is for actions, choices and the clock, aqua
+ * for XP and progress, green and rose for verdicts. Dark is the default; light
+ * is there for bright meeting rooms. axe cannot read contrast on gradients, so
+ * tests/unit/theme.test.ts measures the pairs from this block.
  */
 :root {
   color-scheme: dark;
-  --bg: light-dark(#eaf0ef, #070e10);
-  --surface: light-dark(#ffffff, #0f1a1d);
-  --raised: light-dark(#f2f6f5, #17262a);
-  --sunken: light-dark(#d9e4e1, #0a1315);
-  --field: light-dark(#ffffff, #0a1315);
-  --ink: light-dark(#0d2022, #edf4f2);
-  --muted: light-dark(#466060, #9cb0ae);
-  --line: light-dark(#6c8582, #5f7a78);
-  --hairline: light-dark(#c7d5d2, #203236);
-  --stage: light-dark(#103537, #0d2829);
-  --stage-deep: light-dark(#0a2527, #071819);
-  --stage-line: light-dark(#2b5b5c, #1e4746);
-  --stage-ink: #f3faf7;
-  --stage-muted: #a5c6bf;
-  --marigold: #ffb81c;
-  --marigold-bright: #ffc94d;
-  --marigold-line: light-dark(#a86f00, #ffb81c);
-  --on-marigold: #1f1a05;
-  --fill: light-dark(#ffe9bb, #2e260e);
-  --ion: light-dark(#0b6795, #6fcbf5);
-  --ion-bg: light-dark(#cfe7f4, #12303e);
-  --good: light-dark(#0b6b47, #74dca8);
-  --good-bg: light-dark(#cdeedd, #0f3529);
-  --bad: light-dark(#b32d17, #ff9a86);
-  --bad-bg: light-dark(#fbdcd4, #3f1d18);
-  --hot: #ff7d5e;
-  --silver: #d3dedd;
-  --bronze: #dd9d6c;
-  --focus: light-dark(#0d2022, #ffb81c);
+  --bg: light-dark(#edf0fb, #070a18);
+  --glow: light-dark(#d9e1ff, #16205a);
+  --surface: light-dark(#ffffff, #0e1430);
+  --raised: light-dark(#f2f5fe, #18204a);
+  --sunken: light-dark(#dce3f7, #0a0e24);
+  --field: light-dark(#ffffff, #080c20);
+  --ink: light-dark(#10163a, #f1f4ff);
+  --muted: light-dark(#4c5685, #a6b1dc);
+  --line: light-dark(#717cad, #6573b5);
+  --hairline: light-dark(#cfd7f0, #232d60);
+  --stage: light-dark(#2238ad, #1c2d8c);
+  --stage-to: light-dark(#142066, #101850);
+  --stage-deep: light-dark(#0f1957, #0a0f38);
+  --stage-line: light-dark(#4a61dc, #3d53c8);
+  --stage-ink: #f6f8ff;
+  --stage-muted: #bcc8f7;
+  --marigold: #ffc233;
+  --marigold-from: #ffd663;
+  --marigold-to: #ffab1f;
+  --marigold-line: light-dark(#9a6500, #ffc233);
+  --on-marigold: #231600;
+  --fill: light-dark(#dfe6ff, #212f7a);
+  --ion: light-dark(#00688e, #4fe0f0);
+  --ion-from: light-dark(#2f5be0, #4f7dff);
+  --ion-bg: light-dark(#cdebf6, #123356);
+  --good: light-dark(#0a6846, #5fe6a4);
+  --good-bg: light-dark(#cbf1de, #0d3b38);
+  --bad: light-dark(#b01f38, #ff94a4);
+  --bad-bg: light-dark(#fcdbe0, #451730);
+  --hot: #ff8573;
+  --silver: #dfe6fa;
+  --bronze: #eba878;
+  --focus: light-dark(#10163a, #ffc233);
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -58,7 +63,6 @@
   --color-stage-ink: var(--stage-ink);
   --color-stage-muted: var(--stage-muted);
   --color-marigold: var(--marigold);
-  --color-marigold-bright: var(--marigold-bright);
   --color-marigold-line: var(--marigold-line);
   --color-on-marigold: var(--on-marigold);
   --color-fill: var(--fill);
@@ -108,7 +112,7 @@
 
 @layer base {
   body {
-    background: var(--bg);
+    background: radial-gradient(70rem 34rem at 50% -8rem, var(--glow), transparent) no-repeat var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
     overflow-wrap: anywhere;
@@ -128,7 +132,7 @@
     outline-offset: 3px;
   }
   dialog::backdrop {
-    background: rgb(2 8 9 / 0.78);
+    background: rgb(3 5 18 / 0.8);
   }
 }
 
@@ -143,10 +147,21 @@
 
 /* The arena: questions, answers, the podium. Dark in both color modes. */
 @utility stage {
-  background: var(--stage);
+  background: linear-gradient(135deg, var(--stage), var(--stage-to));
   color: var(--stage-ink);
   border: 1px solid var(--stage-line);
   --focus: var(--marigold);
+}
+
+/* The one gold surface per screen that asks to be pressed, and first place. */
+@utility gold {
+  background: linear-gradient(var(--marigold-from), var(--marigold-to));
+  color: var(--on-marigold);
+}
+
+/* XP and progress fill up from blue to aqua. */
+@utility charge {
+  background: linear-gradient(90deg, var(--ion-from), var(--ion));
 }
 
 /* Everything around it. */

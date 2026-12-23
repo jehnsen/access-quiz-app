@@ -15,7 +15,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   // Keeps the question visible above the on-screen keyboard.
   interactiveWidget: 'resizes-content',
-  themeColor: '#070e10',
+  themeColor: '#0e1430',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

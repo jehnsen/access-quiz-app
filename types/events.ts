@@ -156,6 +156,7 @@ interface ReplyData {
   'room:create': Credentials;
   'room:peek': RoomPreview;
   'room:join': Credentials;
+  'room:leave': null;
   'session:resume': Credentials;
   'host:settings': null;
   'host:play': null;

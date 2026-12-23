@@ -202,6 +202,36 @@ export class GameService {
     });
   }
 
+  /**
+   * Somebody chose to go, unlike `disconnect`, so nobody waits for them. In the
+   * lobby they are gone; in a game they stay in the standings and may return. A
+   * host hands over at once, and if nobody can take over, the room closes.
+   */
+  async leave(code: string, participantId: string, connectionId: string): Promise<Reply<null>> {
+    const result = await this.mutate(code, (room) => {
+      const now = Date.now();
+      const participant = room.participants.find(({ id }) => id === participantId);
+      if (!participant) return fail('NOT_IN_ROOM');
+      participant.connectionIds = participant.connectionIds.filter((id) => id !== connectionId);
+      // The same player may still be here in another window.
+      if (isConnected(participant)) return done(null);
+
+      participant.connectedSince = null;
+      room.lastActivityAt = now;
+      if (participant.id === room.hostId) {
+        room.hostDisconnectedAt = now - this.hostGraceMs;
+        this.replaceAbsentHost(room, now);
+      }
+      if (room.game.phase === 'lobby' || !participant.isPlayer) {
+        room.participants = room.participants.filter(({ id }) => id !== participantId);
+      }
+      this.lockIfEveryoneAnswered(room, now);
+      return done(null);
+    });
+    if (result.ok) await this.closeIfDeserted(code, participantId);
+    return result;
+  }
+
   // --- Host intents --------------------------------------------------------
 
   updateSettings(code: string, input: ParsedPayload<'host:settings'>): Promise<Reply<null>> {
@@ -311,10 +341,7 @@ export class GameService {
     for (const code of await this.store.codes()) {
       await this.store.withLock(code, async () => {
         const room = await this.store.get(code);
-        if (!room || Date.now() - room.lastActivityAt < this.roomTtlMs) return;
-        await this.store.delete(code);
-        this.clearTimers(code);
-        this.notifier.closed(code);
+        if (room && Date.now() - room.lastActivityAt >= this.roomTtlMs) await this.close(code);
       });
     }
   }
@@ -402,6 +429,23 @@ export class GameService {
       .filter((each) => each.isPlayer && isConnected(each) && each.activeFromRound <= roundIndex)
       .map(({ id }) => id);
     if (everyoneAnswered(room.game, waitingFor)) this.apply(room, { type: 'LOCK' }, now);
+  }
+
+  /** Closes the room if this host has left and is still its host: nobody took over. */
+  private closeIfDeserted(code: string, formerHostId: string): Promise<void> {
+    return this.store.withLock(code, async () => {
+      const room = await this.store.get(code);
+      if (!room || room.hostId !== formerHostId) return;
+      const host = room.participants.find(({ id }) => id === formerHostId);
+      if (!host || !isConnected(host)) await this.close(code);
+    });
+  }
+
+  /** Call only while holding the room's lock. */
+  private async close(code: string): Promise<void> {
+    await this.store.delete(code);
+    this.clearTimers(code);
+    this.notifier.closed(code);
   }
 
   /** Hands the room to the longest-connected player once the host's grace is over. */

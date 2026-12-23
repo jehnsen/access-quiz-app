@@ -42,6 +42,7 @@ const realtime = attachRealtime(httpServer, {
   packs,
   maxRooms: config.MAX_ROOMS,
   maxPlayersPerRoom: config.MAX_PLAYERS_PER_ROOM,
+  allowedOrigins: config.ALLOWED_ORIGINS,
 });
 
 httpServer.listen(config.PORT, config.HOST, () => {

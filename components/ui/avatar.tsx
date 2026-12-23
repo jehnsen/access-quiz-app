@@ -1,5 +1,5 @@
-/** Marigold, blue, green and coral mean something here, so avatars avoid them. */
-const COLORS = ['#b9a4f2', '#ee9fc6', '#e3d08c', '#86c5c9', '#b3cc7f', '#d6a78f', '#d3dedd', '#93aee8'] as const;
+/** Gold, aqua, green and coral mean something here, so avatars avoid them. */
+const COLORS = ['#c2a5ff', '#ff9fd0', '#f3dd8a', '#7fd6d2', '#bfdc7c', '#f0b295', '#dfe6fa', '#93b4ff'] as const;
 
 function colorFor(name: string): string {
   let hash = 0x811c9dc5;

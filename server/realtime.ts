@@ -18,6 +18,8 @@ export interface RealtimeOptions extends Omit<GameServiceOptions, 'store' | 'not
   packs: readonly QuestionPack[];
   store?: RoomStore;
   sweepIntervalMs?: number;
+  /** Other sites whose pages may use this server, when it does not serve them itself. */
+  allowedOrigins?: string[];
 }
 
 export interface Realtime {
@@ -32,6 +34,7 @@ const LIMIT_FOR_EVENT: Record<ClientEvent, Limit> = {
   'room:create': 'enter',
   'room:peek': 'enter',
   'room:join': 'enter',
+  'room:leave': 'enter',
   'session:resume': 'enter',
   'host:settings': 'host',
   'host:play': 'host',
@@ -45,9 +48,11 @@ const roomChannel = (code: string) => `room:${code}`;
 const personChannel = (code: string, participantId: string) => `person:${code}:${participantId}`;
 
 export function attachRealtime(httpServer: HttpServer, options: RealtimeOptions): Realtime {
-  const { store = new InMemoryRoomStore(), sweepIntervalMs = 60_000, ...serviceOptions } = options;
+  const { store = new InMemoryRoomStore(), sweepIntervalMs = 60_000, allowedOrigins = [], ...serviceOptions } = options;
   const io: RealtimeServer = new Server(httpServer, {
     serveClient: false,
+    // Browsers check this for polling only; they open WebSockets to any site.
+    cors: { origin: allowedOrigins },
     // Notice a dropped connection within about 20 seconds.
     pingInterval: 10_000,
     pingTimeout: 10_000,
@@ -76,14 +81,21 @@ export function attachRealtime(httpServer: HttpServer, options: RealtimeOptions)
   };
   const service = new GameService({ ...serviceOptions, store, notifier });
 
-  /** A socket is in one room at a time; entering another leaves the first. */
-  async function leaveOtherRoom(socket: RealtimeSocket, nextCode: string | null): Promise<void> {
+  /** Stops a socket from hearing about its room, and says which room that was. */
+  async function detach(socket: RealtimeSocket): Promise<SocketData['room']> {
     const current = socket.data.room;
-    if (!current || current.code === nextCode) return;
+    if (!current) return undefined;
     delete socket.data.room;
     await socket.leave(roomChannel(current.code));
     await socket.leave(personChannel(current.code, current.participantId));
-    await service.disconnect(current.code, current.participantId, socket.id);
+    return current;
+  }
+
+  /** A socket is in one room at a time; entering another leaves the first. */
+  async function leaveOtherRoom(socket: RealtimeSocket, nextCode: string | null): Promise<void> {
+    if (socket.data.room?.code === nextCode) return;
+    const left = await detach(socket);
+    if (left) await service.disconnect(left.code, left.participantId, socket.id);
   }
 
   io.on('connection', (socket) => {
@@ -136,6 +148,10 @@ export function attachRealtime(httpServer: HttpServer, options: RealtimeOptions)
     handle('room:join', async ({ code, nickname }) => {
       await leaveOtherRoom(socket, code);
       return service.join(code, nickname, socket.id);
+    });
+    handle('room:leave', async () => {
+      const left = await detach(socket);
+      return left ? service.leave(left.code, left.participantId, socket.id) : fail('NOT_IN_ROOM');
     });
     handle('session:resume', async ({ code, sessionToken, takeOver }) => {
       await leaveOtherRoom(socket, code);

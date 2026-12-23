@@ -92,6 +92,15 @@ export class RoomConnection {
     return reply;
   }
 
+  /**
+   * The saved session stays: after leaving a running game, the same link brings
+   * the player back with their score. If the server has let go of them, the next
+   * visit finds that out and asks for a nickname.
+   */
+  leave(): Promise<Reply<null>> {
+    return send('room:leave', {});
+  }
+
   answer(roundIndex: number, text: string) {
     return send('answer:submit', { roundIndex, text });
   }

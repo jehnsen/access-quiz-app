@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { formatResults, formatSeconds } from '@/lib/game/results';
 import type { StandingView } from '@/types/events';
+import { LeaveRoom } from './leave-room';
 import { MatchReport } from './match-report';
 import { ReviewAnswers } from './review-answers';
 import type { ScreenProps } from './room';
@@ -15,7 +16,7 @@ import { StudyList } from './study-list';
 
 /** Second place stands left of first, third stands right, as on a real podium. */
 const STEPS = [
-  { order: 'order-2', height: 'h-36 sm:h-56', color: 'bg-marigold text-on-marigold', delay: 500 },
+  { order: 'order-2', height: 'h-36 sm:h-56', color: 'gold', delay: 500 },
   { order: 'order-1', height: 'h-24 sm:h-40', color: 'bg-silver text-on-marigold', delay: 250 },
   { order: 'order-3', height: 'h-16 sm:h-28', color: 'bg-bronze text-on-marigold', delay: 0 },
 ] as const;
@@ -87,6 +88,7 @@ export function FinalScreen({ connection, snapshot }: ScreenProps) {
         <Button variant="quiet" onClick={() => void copyText(results).then(setCopied)}>
           Copy results
         </Button>
+        <LeaveRoom connection={connection} snapshot={snapshot} />
         <p role="status" className="text-muted">
           {copied === true && 'Copied. Paste it into Teams.'}
           {copied === null && !you.isHost && `Waiting for ${hostName === 'Host' ? 'the host' : hostName} to start another game.`}

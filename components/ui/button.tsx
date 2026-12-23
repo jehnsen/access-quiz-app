@@ -5,11 +5,11 @@ type Variant = 'primary' | 'quiet' | 'danger';
 
 const BASE =
   'inline-flex min-h-12 items-center justify-center gap-2 cut-10 px-5 text-center font-bold leading-tight ' +
-  'transition-[translate,background-color,border-color] duration-100 active:translate-y-px ' +
+  'transition-[translate,filter,border-color] duration-100 active:translate-y-px ' +
   'disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-y-0';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-marigold text-on-marigold enabled:hover:bg-marigold-bright [a&]:hover:bg-marigold-bright',
+  primary: 'gold enabled:hover:brightness-110 [a&]:hover:brightness-110',
   quiet: 'border border-line bg-raised text-ink enabled:hover:border-ink [a&]:hover:border-ink',
   danger: 'border border-bad bg-bad-bg text-ink enabled:hover:border-ink',
 };

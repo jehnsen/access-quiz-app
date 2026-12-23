@@ -178,6 +178,21 @@ docker run -d --name quizgc --restart unless-stopped -p 127.0.0.1:3000:3000 quiz
 
 This ends games in progress. Check `rooms` and `connections` in `/health` first.
 
+## Pages on Vercel, game server elsewhere
+
+Vercel builds the pages but never starts `server/index.ts`, so on its own every
+`/socket.io/` request there is a 404. Run the Docker image on a host that keeps
+one process alive (Render, Railway, Fly.io, a VPS), then connect the two:
+
+| Where | Variable | Value |
+| --- | --- | --- |
+| Game server | `ALLOWED_ORIGINS` | `https://your-app.vercel.app` |
+| Vercel | `NEXT_PUBLIC_SOCKET_URL` | `https://your-game-server.example.com` |
+
+Redeploy on Vercel after setting the variable, because it is built into the
+pages. Deploy both from the same commit: they share the event types. The game
+server also serves the whole app at its own address.
+
 ## Scaling beyond one instance
 
 Until all of this is done, keep to one instance:

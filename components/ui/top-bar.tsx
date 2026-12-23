@@ -14,14 +14,14 @@ const PAGES = [
   { href: '/progress', label: 'Progress' },
 ] as const;
 
-function Logo({ compact = false }: { compact?: boolean }) {
+function Logo() {
   return (
     <span className="flex shrink-0 items-center gap-2.5">
       <svg aria-hidden viewBox="0 0 32 32" className="size-8">
         <path d="M2 2h22l6 6v22H8l-6-6z" className="fill-stage" />
         <path d="M10 7h14v11l-4 4 3 4h-5l-2-3H8V9z M13 11.5v7h5l2-2v-5z" className="fill-marigold" fillRule="evenodd" />
       </svg>
-      <span className={`font-display text-xl ${compact ? 'max-sm:sr-only' : ''}`}>QuizGC</span>
+      <span className="font-display text-xl max-sm:sr-only">QuizGC</span>
     </span>
   );
 }
@@ -41,7 +41,7 @@ export function TopBar({ nav = false, children }: TopBarProps) {
   return (
     <header className="border-b border-hairline bg-surface">
       <div className="mx-auto flex min-h-14 w-full max-w-7xl items-center gap-3 px-3 sm:gap-6 sm:px-6">
-        <Logo compact={nav} />
+        <Logo />
         {nav && (
           <nav aria-label="Pages" className="flex self-stretch">
             {PAGES.map(({ href, label }) => (

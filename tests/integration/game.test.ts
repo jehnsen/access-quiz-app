@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rightAnswer, startTestServer, type TestClient } from './harness';
 
 let server: Awaited<ReturnType<typeof startTestServer>>;
@@ -199,6 +199,89 @@ describe('the recap', () => {
     expect((await ana.phase('lobby')).recap).toBeNull();
     await host.control('start');
     expect((await ana.phase('countdown', 0)).gameId).not.toBe(gameId);
+  });
+});
+
+describe('leaving', () => {
+  const namesIn = (client: TestClient) => client.state!.players.map(({ nickname }) => nickname);
+
+  it('takes a player off the lobby list and frees the nickname', async () => {
+    const { host, players, code } = await server.lobby('Ana', 'Ben');
+    const [ana] = players as [TestClient, TestClient];
+    expect(await ana.send('room:leave', {})).toEqual({ ok: true, data: null });
+    await host.until((state) => state.players.length === 1);
+    expect(namesIn(host)).toEqual(['Ben']);
+    expect(ana.closed).toBe(false);
+    expect(await ana.send('room:leave', {})).toMatchObject({ ok: false, error: 'NOT_IN_ROOM' });
+    const { sessionToken } = ana.credentials!;
+    expect(await ana.send('session:resume', { code, sessionToken, takeOver: true })).toMatchObject({
+      error: 'SESSION_UNKNOWN',
+    });
+    expect((await ana.send('room:join', { code, nickname: 'Ana' })).ok).toBe(true);
+  });
+
+  it('does not hold up a round, keeps the score, and lets the player return', async () => {
+    const { host, players, code } = await server.lobby('Ana', 'Ben');
+    const [ana, ben] = players as [TestClient, TestClient];
+    await host.control('start');
+    await ana.answer(rightAnswer(await ana.phase('question', 0)));
+    await ben.answer('no idea');
+    await host.phase('reveal', 0);
+    const score = scoreOf(host, 'Ana');
+    expect(score).toBeGreaterThan(500);
+    await host.control('next');
+    await host.control('next');
+
+    await ben.phase('question', 1);
+    await ben.answer('still no idea');
+    expect(host.state?.phase).toBe('question');
+    await ana.send('room:leave', {});
+    await host.phase('reveal', 1);
+    expect(host.state?.players.find(({ nickname }) => nickname === 'Ana')?.connected).toBe(false);
+    expect(scoreOf(host, 'Ana')).toBe(score);
+
+    const { sessionToken } = ana.credentials!;
+    expect((await ana.send('session:resume', { code, sessionToken, takeOver: true })).ok).toBe(true);
+    await host.until((state) => state.players.every(({ connected }) => connected));
+    expect(scoreOf(ana, 'Ana')).toBe(score);
+  });
+
+  it('hands over at once when the host leaves, and retires the old token', async () => {
+    const { host, players, code } = await server.lobby('Ana', 'Ben');
+    const [ana, ben] = players as [TestClient, TestClient];
+    await host.control('start');
+    await ben.phase('question');
+    const oldToken = host.hostToken;
+    await host.send('room:leave', {});
+    await ana.until(({ you }) => you.isHost);
+    expect(ben.state?.you.isHost).toBe(false);
+    expect(ana.state).toMatchObject({ hostName: 'Ana', hostConnected: true, phase: 'question' });
+    await vi.waitFor(() => expect(ana.credentials!.hostToken).toEqual(expect.any(String)));
+    expect(ana.hostToken).not.toBe(oldToken);
+    expect((await ana.control('pause')).ok).toBe(true);
+    // The old host only presented, so there is no player to come back as.
+    const { sessionToken } = host.credentials!;
+    expect(await host.send('session:resume', { code, sessionToken, takeOver: true })).toMatchObject({ ok: false });
+  });
+
+  it('closes the room when the host leaves and nobody can take over', async () => {
+    const host = server.connect();
+    await host.enter('room:create', { code: 'NETSUITE' });
+    await host.send('room:leave', {});
+    const other = server.connect();
+    expect(await other.send('room:peek', { code: 'NETSUITE' })).toMatchObject({ error: 'ROOM_NOT_FOUND' });
+    expect((await other.send('room:create', { code: 'NETSUITE' })).ok).toBe(true);
+  });
+
+  it('keeps a player who still has the room open in another window', async () => {
+    const { host, players, code } = await server.lobby('Ana');
+    const [ana] = players as [TestClient];
+    const second = server.connect();
+    await second.enter('session:resume', { code, sessionToken: ana.credentials!.sessionToken, takeOver: true });
+    await ana.send('room:leave', {});
+    await second.send('room:peek', { code });
+    expect(namesIn(host)).toEqual(['Ana']);
+    expect(host.state?.players[0]?.connected).toBe(true);
   });
 });
 

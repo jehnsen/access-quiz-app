@@ -17,7 +17,9 @@ let socket: ClientSocket | null = null;
 /** One socket per tab. It survives the move from the home page into a room. */
 export function getSocket(): ClientSocket {
   if (socket) return socket;
-  const created: ClientSocket = io({
+  // Empty means the server that sent this page. A host that only serves pages,
+  // such as Vercel, needs the game server's address here when it builds.
+  const created: ClientSocket = io(process.env.NEXT_PUBLIC_SOCKET_URL || undefined, {
     autoConnect: false,
     transports: ['websocket', 'polling'],
     timeout: CONNECT_TIMEOUT_MS,

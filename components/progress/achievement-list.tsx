@@ -19,7 +19,7 @@ export function AchievementList({ items, className = '' }: { items: readonly Ach
       {items.map(({ id, name, description, count, target, unlocked }) => (
         <li key={id} className="flex gap-3.5">
           <span
-            className={`grid size-12 shrink-0 place-items-center cut-12 ${unlocked ? 'bg-marigold text-on-marigold' : 'border border-hairline bg-sunken text-muted'}`}
+            className={`grid size-12 shrink-0 place-items-center cut-12 ${unlocked ? 'gold' : 'border border-hairline bg-sunken text-muted'}`}
           >
             <Icon name={ICONS[id]} />
           </span>

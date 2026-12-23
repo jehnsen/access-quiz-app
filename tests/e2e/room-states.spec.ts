@@ -178,6 +178,68 @@ test('the host can play, pause, skip and end early', async ({ page: host }) => {
   await expect(host.getByText('No question was finished, so there are no scores.')).toBeVisible();
 });
 
+test('a player can leave the lobby, or leave a running game and come back with the same link', async ({ context, page: host }) => {
+  const url = await createRoom(host);
+  const ana = await context.newPage();
+  const ben = await context.newPage();
+  await joinRoom(ana, url, 'Ana');
+  await joinRoom(ben, url, 'Ben');
+
+  // Nothing to lose in the lobby, so there is no question to answer.
+  await ben.getByRole('button', { name: 'Leave room' }).click();
+  await expect(ben.getByRole('button', { name: 'Create room' })).toBeVisible();
+  await expect(host.getByRole('heading', { name: 'In the room: 1' })).toBeVisible();
+  await joinRoom(ben, url, 'Ben');
+
+  await host.getByRole('button', { name: 'Start game' }).click();
+  await waitForQuestion(ana, 1, 10);
+  await ana.getByRole('button', { name: 'Leave room' }).click();
+  await ana.getByRole('dialog').getByRole('button', { name: 'Stay' }).click();
+  await expect(ana.getByRole('dialog')).toBeHidden();
+  await ana.getByRole('button', { name: 'Leave room' }).click();
+  await ana.getByRole('dialog').getByRole('button', { name: 'Leave room' }).click();
+  await expect(ana.getByRole('button', { name: 'Create room' })).toBeVisible();
+  await expect(host.getByText('Ana (offline)')).toBeVisible();
+  await ana.goto(url);
+  await waitForQuestion(ana, 1, 10);
+  await expect(host.getByText('Ana (offline)')).toHaveCount(0);
+});
+
+test('a player gets out even if the server never answers', async ({ context, page: host }) => {
+  const url = await createRoom(host);
+  const ana = await context.newPage();
+  // As with a game server that is older than the page and does not know the event.
+  await ana.routeWebSocket(/socket\.io/, (route) => {
+    const server = route.connectToServer();
+    route.onMessage((message) => {
+      if (!message.includes('room:leave')) server.send(message);
+    });
+  });
+  await joinRoom(ana, url, 'Ana');
+  await ana.getByRole('button', { name: 'Leave room' }).click();
+  await expect(ana.getByRole('button', { name: 'Create room' })).toBeVisible({ timeout: 5_000 });
+  await expect(host.getByText('Ana (offline)')).toBeVisible();
+});
+
+test('a host who leaves hands the room over, and the last one out closes it', async ({ context, page: host }) => {
+  const url = await createRoom(host);
+  const ana = await context.newPage();
+  await joinRoom(ana, url, 'Ana');
+  await host.getByRole('button', { name: 'Leave room' }).click();
+  await expect(host.getByText('Another player becomes the host')).toBeVisible();
+  await host.getByRole('dialog').getByRole('button', { name: 'Leave room' }).click();
+  await expect(host.getByRole('button', { name: 'Create room' })).toBeVisible();
+
+  await expect(ana.getByText('The host left, so you are the host now.')).toBeVisible();
+  await expect(ana.getByRole('button', { name: 'Start game' })).toBeEnabled();
+  await ana.getByRole('button', { name: 'Leave room' }).click();
+  await expect(ana.getByText('Nobody else is here to take over, so the room closes.')).toBeVisible();
+  await ana.getByRole('dialog').getByRole('button', { name: 'Leave room' }).click();
+  await expect(ana.getByRole('button', { name: 'Create room' })).toBeVisible();
+  await host.goto(url);
+  await expect(host.getByRole('heading', { name: 'No such room' })).toBeVisible();
+});
+
 test('a pasted CSV pack is checked, previewed and played', async ({ context, page: host }) => {
   const url = await createRoom(host);
   const ana = await context.newPage();

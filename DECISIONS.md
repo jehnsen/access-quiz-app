@@ -80,8 +80,23 @@ Choices made where the brief was open, contradictory or silent.
 
 - **Dark is the default** whatever the system prefers. The light mode is a choice
   that each browser remembers.
-- **Text sits on flat colors only.** axe cannot check contrast on gradients.
+- **Royal blue and gold.** Gold marks actions, choices and the clock, aqua marks
+  XP, and green and rose mark verdicts. No accent has two jobs.
+- **Contrast is tested twice.** axe checks the pages but skips text on gradients,
+  so `tests/unit/theme.test.ts` measures the palette itself in both modes.
 - **Cut corners use `corner-shape`**; browsers without it show round ones.
+
+## Leaving
+
+- **Leaving is not the same as losing the connection.** Nobody waits for a player
+  who chose to go. In the lobby they disappear and their nickname is free. In a
+  running game they stay in the standings, or ranks would shift under everyone
+  else, and the same link brings them back with their score.
+- **A host who leaves hands over at once**, to the longest-connected player. The
+  60-second grace is only for hosts whose connection dropped.
+- **If nobody can take over, the room closes**, which also frees its name.
+- **The app only asks for confirmation when leaving costs something**: during a
+  game, or for the host.
 
 ## Custom packs
 

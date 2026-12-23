@@ -28,7 +28,7 @@ export function Dialog({ title, onClose, children, wide = false }: DialogProps) 
         event.preventDefault();
         onClose();
       }}
-      className={`m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-lg border border-hairline bg-bg p-5 text-ink sm:p-7 ${wide ? 'max-w-3xl' : 'max-w-md'}`}
+      className={`m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-lg border border-hairline bg-surface p-5 text-ink sm:p-7 ${wide ? 'max-w-3xl' : 'max-w-md'}`}
     >
       <h2 id={titleId} className="mb-3 font-display text-2xl">
         {title}

@@ -18,6 +18,7 @@ export const payloadSchemas = {
   'room:create': z.object({ code: code.optional() }),
   'room:peek': z.object({ code }),
   'room:join': z.object({ code, nickname }),
+  'room:leave': z.object({}),
   'session:resume': z.object({
     code,
     sessionToken: token,

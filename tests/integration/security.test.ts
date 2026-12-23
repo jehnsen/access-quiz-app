@@ -188,3 +188,20 @@ describe('bad input', () => {
     expect(host.state?.players[0]?.nickname).toBe('<img src=x>');
   });
 });
+
+describe('pages hosted on another site', () => {
+  it('lets only the allowed origins poll', async () => {
+    const other = await startTestServer({ allowedOrigins: ['https://quiz.example.com'] });
+    const allowedFor = async (url: string, origin: string) => {
+      const response = await fetch(`${url}/socket.io/?EIO=4&transport=polling`, { headers: { origin } });
+      return response.headers.get('access-control-allow-origin');
+    };
+    try {
+      expect(await allowedFor(other.url, 'https://quiz.example.com')).toBe('https://quiz.example.com');
+      expect(await allowedFor(other.url, 'https://evil.example.com')).toBeNull();
+      expect(await allowedFor(server.url, 'https://quiz.example.com')).toBeNull();
+    } finally {
+      await other.close();
+    }
+  });
+});
