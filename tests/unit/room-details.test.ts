@@ -70,7 +70,10 @@ describe('formatResults', () => {
           { ...base, playerId: 'a', nickname: 'Ana', rank: 1, score: 7120, correctCount: 9 },
           { ...base, playerId: 'b', nickname: 'Ben', rank: 2, score: 0, correctCount: 0 },
         ],
-        fastest: { nickname: 'Ana', responseMs: 2_149, text: 'fission' },
+        awards: [
+          { kind: 'fastest', playerId: 'a', nickname: 'Ana', responseMs: 2_149, text: 'fission' },
+          { kind: 'close', playerId: 'b', nickname: 'Ben', text: 'fusion', correctAnswer: 'Fission' },
+        ],
       }),
     ).toBe(
       [
@@ -79,12 +82,14 @@ describe('formatResults', () => {
         '1. Ana - 7,120 pts (9/10 correct)',
         '2. Ben - 0 pts (0/10 correct)',
         '',
-        'Fastest correct answer: Ana, 2.1s ("fission")',
+        'Awards',
+        'Fastest finger: Ana, “fission” in 2.1s',
+        'So close: Ben, “fusion”, not Fission',
       ].join('\n'),
     );
   });
 
   it('copes with an empty game', () => {
-    expect(formatResults({ packName: 'X', questionCount: 0, standings: [], fastest: null })).toContain('Nobody played');
+    expect(formatResults({ packName: 'X', questionCount: 0, standings: [], awards: [] })).toContain('Nobody played');
   });
 });

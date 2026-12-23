@@ -64,6 +64,30 @@ export function judgeAnswer(question: Checkable, raw: string): AnswerVerdict {
   return question.type === 'number' ? judgeNumber(question, raw) : judgeText(question, raw);
 }
 
+/** How much of the nearest accepted answer a near miss must get right. */
+export const NEAR_MISS = 0.6;
+
+/**
+ * How close a typed answer is to the nearest accepted one, from 0 to 1, by edit
+ * distance. Null for number questions, where being one digit off is not close.
+ */
+export function closeness(question: Checkable, raw: string): number | null {
+  if (question.type === 'number') return null;
+  const guess = normalizeText(raw);
+  if (!guess) return 0;
+  let best = 0;
+  for (const answer of question.answers.map(normalizeText)) {
+    const longest = Math.max([...guess].length, [...answer].length);
+    best = Math.max(best, 1 - levenshtein(guess, answer) / longest);
+  }
+  return best;
+}
+
+/** Spelled nearly like an accepted answer. Only worth saying when it was judged wrong. */
+export function isNearMiss(question: Checkable, raw: string): boolean {
+  return (closeness(question, raw) ?? 0) >= NEAR_MISS;
+}
+
 export function isCorrectAnswer(question: Checkable, raw: string): boolean {
   const verdict = judgeAnswer(question, raw);
   return verdict === 'exact' || verdict === 'fuzzy';

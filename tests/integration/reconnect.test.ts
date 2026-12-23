@@ -199,7 +199,7 @@ describe('time limits', () => {
       [3_000, 'countdown', 'question'],
       [15_000, 'question', 'locked'],
       [1_500, 'locked', 'reveal'],
-      [12_000, 'reveal', 'leaderboard'],
+      [15_000, 'reveal', 'leaderboard'],
       [6_000, 'leaderboard', 'countdown'],
     ];
     for (const [ms, before, after] of steps) {

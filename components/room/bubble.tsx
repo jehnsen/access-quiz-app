@@ -10,6 +10,8 @@ interface BubbleProps {
   points: number;
   streakBonus?: number;
   overruled?: boolean;
+  /** Spelled nearly right. Shown on wrong answers only. */
+  close?: boolean;
   you?: boolean;
   /** Position in the list, for the staggered entrance. */
   order?: number;
@@ -18,7 +20,7 @@ interface BubbleProps {
 
 /** One player's answer. The verdict is an icon and a word, not only a color. */
 export function Bubble(props: BubbleProps) {
-  const { nickname, text, responseMs, correct, points, streakBonus = 0, overruled, you, order = 0, children } = props;
+  const { nickname, text, responseMs, correct, points, streakBonus = 0, overruled, close, you, order = 0, children } = props;
   return (
     <li
       className={`animate-pop rounded-md border p-3 text-ink ${correct ? 'border-good bg-good-bg' : 'border-hairline bg-surface'}`}
@@ -39,7 +41,10 @@ export function Bubble(props: BubbleProps) {
           <span className="sr-only">{correct && ' points, correct'}</span>
         </span>
       </div>
-      <p className="mt-1.5 text-xl font-bold">{text}</p>
+      <p className="mt-1.5 flex flex-wrap items-baseline gap-x-3 text-xl font-bold">
+        {text}
+        {close && !correct && <span className="text-sm font-bold tracking-wide text-bad uppercase">So close</span>}
+      </p>
       {(streakBonus > 0 || overruled || children) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm text-muted">

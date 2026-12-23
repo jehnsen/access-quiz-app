@@ -92,14 +92,17 @@ test('one host and three players finish a game, with refreshes on the way', asyn
     for (const page of [host, ana, ben, cy]) {
       await expect(page.getByRole('heading', { name: 'Ana wins!' })).toBeVisible();
     }
-    await expect(cy.getByText('Fastest correct answer:')).toBeVisible();
+    const awards = cy.getByRole('region', { name: 'Awards' });
+    await expect(awards.getByRole('heading', { name: 'Fastest finger' })).toBeVisible();
+    // Ben and Cy typed their wrong answers at the same time, so either may win it.
+    await expect(awards.getByRole('listitem').filter({ hasText: 'Confidently wrong' })).toContainText(/Ben|Cy/);
     await cy.getByRole('button', { name: 'Copy results' }).click();
     await expect(cy.getByText('Copied. Paste it into Teams.')).toBeVisible();
     // Windows puts \r\n on the clipboard.
     const copied = (await cy.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n');
     expect(copied).toMatch(/^QuizGC results: Science & Math \(5 questions\)\n\n1\. Ana - [\d,]+ pts \(5\/5 correct\)\n/);
     expect(copied).toMatch(/\n2\. Cy - [\d,]+ pts \(2\/5 correct\)\n3\. Ben - [\d,]+ pts \(1\/5 correct\)\n/);
-    expect(copied).toContain('Fastest correct answer: ');
+    expect(copied).toContain('\nAwards\nFastest finger: ');
   });
 
   await test.step('progress is earned once, and answers come back to learn from', async () => {

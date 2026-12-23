@@ -14,6 +14,7 @@ export const MAX_ANSWER_LENGTH = 100;
 export const DEFAULT_TIMINGS: GameTimings = {
   countdownMs: 3_000,
   lockedMs: 1_500,
-  revealMs: 12_000,
+  // Long enough for the answers to come in one by one, then be read.
+  revealMs: 15_000,
   leaderboardMs: 6_000,
 };

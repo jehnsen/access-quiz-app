@@ -38,3 +38,29 @@ export function useRemainingMs(timer: TimerView | null, receivedAt: number, paus
   const elapsed = Math.max(0, current - receivedAt);
   return Math.max(0, timer.remainingMs - elapsed);
 }
+
+/**
+ * The latest of `marks` (milliseconds into the phase) that has passed, or -1
+ * before the first. Re-renders only when a new mark is reached, not on every
+ * tick. Stands still while paused. Without a timer, every mark has passed.
+ */
+export function useReachedMark(
+  timer: TimerView | null,
+  receivedAt: number,
+  paused: boolean,
+  marks: readonly number[],
+): number {
+  const reached = (current: number): number => {
+    if (!timer) return Infinity;
+    const elapsed = paused ? 0 : Math.max(0, current - receivedAt);
+    const intoPhase = timer.durationMs - Math.max(0, timer.remainingMs - elapsed);
+    let latest = -1;
+    for (const mark of marks) if (mark <= intoPhase) latest = Math.max(latest, mark);
+    return latest;
+  };
+  return useSyncExternalStore(
+    subscribe,
+    () => reached(now),
+    () => Infinity,
+  );
+}

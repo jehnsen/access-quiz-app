@@ -24,8 +24,10 @@ describe('a full game', () => {
       expect(reveal?.answers.find((answer) => answer.nickname === 'Ben')).toMatchObject({
         text: 'no idea',
         correct: false,
+        close: false,
         points: 0,
       });
+      expect(host.state?.awards).toEqual([]);
       await host.control('next');
       if (round < 4) {
         await host.phase('leaderboard', round);
@@ -38,7 +40,10 @@ describe('a full game', () => {
     expect(final.standings.at(-1)).toMatchObject({ nickname: 'Ben', score: 0, rank: 3 });
     // Five correct in a row: 5 x 500, three streak bonuses, some speed bonus.
     expect(final.standings[0]?.score).toBeGreaterThan(2_800);
-    expect(final.fastest?.nickname).toMatch(/Ana|Cy/);
+    const award = (kind: string) => final.awards.find((each) => each.kind === kind);
+    expect(award('fastest')?.nickname).toMatch(/Ana|Cy/);
+    expect(award('streak')).toMatchObject({ nickname: expect.stringMatching(/Ana|Cy/), streak: 5 });
+    expect(award('confident')).toMatchObject({ nickname: 'Ben', text: 'no idea' });
 
     expect((await host.control('playAgain')).ok).toBe(true);
     const lobby = await ana.phase('lobby');

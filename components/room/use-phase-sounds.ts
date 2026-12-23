@@ -10,10 +10,7 @@ export function usePhaseSounds(snapshot: RoomSnapshot): void {
     if (phase === 'countdown') playSound('tick');
     if (phase === 'question') playSound('go');
     if (phase === 'finished') playSound('fanfare');
-    if (phase === 'reveal') {
-      const mine = snapshot.reveal?.answers.find(({ playerId }) => playerId === snapshot.you.id);
-      if (mine) playSound(mine.correct ? 'correct' : 'wrong');
-    }
+    // The reveal plays its own sounds as the answers come in.
   });
 
   useEffect(() => play(), [phase]);

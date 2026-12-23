@@ -1,6 +1,8 @@
+import { isNearMiss } from '../lib/game/answer-check';
+import { computeAwards } from '../lib/game/awards';
 import { currentRoundIndex } from '../lib/game/machine';
 import type { RecapEntry } from '../lib/game/progress';
-import { computeStandings, fastestCorrectAnswer, roundScore, type ScoredPlayer } from '../lib/game/scoring';
+import { computeStandings, roundScore, type ScoredPlayer } from '../lib/game/scoring';
 import type { QuestionPack, Round } from '../lib/game/types';
 import type {
   PackSummary,
@@ -48,6 +50,7 @@ function revealView(room: Room, round: Round, roundIndex: number): RevealView {
       responseMs: submission.responseMs,
       correct: submission.correct,
       overruled: submission.overruled,
+      close: isNearMiss(round.question, submission.text),
       ...roundScore(rounds, roundIndex, playerId, secondsPerQuestion * 1000),
     }))
     .sort((a, b) => a.responseMs - b.responseMs);
@@ -133,11 +136,13 @@ function timerView(room: Room, now: number): TimerView | null {
   };
 }
 
-function fastestView(room: Room): RoomSnapshot['fastest'] {
-  const fastest = room.game.phase === 'finished' ? fastestCorrectAnswer(room.game.rounds) : null;
-  if (!fastest) return null;
-  const { playerId, ...rest } = fastest;
-  return { ...rest, nickname: nicknameOf(room, playerId) };
+function awardViews(room: Room): RoomSnapshot['awards'] {
+  const { phase, rounds, secondsPerQuestion } = room.game;
+  if (phase !== 'finished') return [];
+  return computeAwards(rounds, secondsPerQuestion * 1000).map((award) => ({
+    ...award,
+    nickname: nicknameOf(room, award.playerId),
+  }));
 }
 
 export type SnapshotBuilder = (participant: Participant) => RoomSnapshot;
@@ -179,7 +184,7 @@ export function snapshotBuilder(room: Room, packs: readonly QuestionPack[], now:
     round: roundView(room),
     reveal: game.phase === 'reveal' && round?.revealed ? revealView(room, round, roundIndex) : null,
     standings: standingViews(room),
-    fastest: fastestView(room),
+    awards: awardViews(room),
     countedRounds: game.rounds.filter(({ revealed, skipped }) => revealed && !skipped).length,
   };
 

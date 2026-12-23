@@ -21,7 +21,7 @@ Choices made where the brief was open, contradictory or silent.
 
 ## Rounds
 
-- **Phases move on by themselves**: reveal after 12 seconds, leaderboard after 6.
+- **Phases move on by themselves**: reveal after 15 seconds, leaderboard after 6.
   The host can go faster with "Next" or hold with "Pause".
 - **Skipping voids the question.** The answer is shown, nobody scores, and streaks
   neither grow nor break.
@@ -34,6 +34,37 @@ Choices made where the brief was open, contradictory or silent.
   they wait for the next one.
 - **A disconnected player** does not hold up a round. If they answered before
   dropping, the answer counts.
+
+## The reveal
+
+- **The reveal is a short show.** Wrong answers come in one at a time, slowest
+  first, so the most confident wrong answer is the last of them. Near misses
+  follow, then the answer lands, then the right answers pour in, fastest first.
+  It takes at most about 9 seconds whatever the room size, which is why the
+  reveal grew from 12 to 15 seconds.
+- **The show follows the server's clock**, so a refresh or a late arrival joins it
+  where everyone else is. A pause freezes it.
+- **Order comes from the automatic verdict**, so an overruled answer stays where
+  it is instead of jumping across the screen.
+- **Your own verdict waits for your answer** to come in, and so does its sound.
+  Screen readers still hear the answer right away.
+- **A near miss** is a wrong text answer that gets at least 60% of an accepted
+  answer right by edit distance. Numbers are never near misses: 1968 is not
+  "almost" 1969 the way "Fusion" is almost "Fission".
+
+## Awards
+
+- **Awards replace the "fastest correct answer" line** and are worked out from the
+  answers, like scores, so overrules change them. Each needs a candidate:
+  Fastest finger (fastest right answer), Hot streak (longest run, at least 3),
+  Just in time (right answer with the least time left, at most 3 seconds), So
+  close (the nearest near miss, then the quickest), Confidently wrong (fastest
+  wrong answer that is not blank).
+- **One guess wins one award.** The So close answer cannot also be Confidently
+  wrong. One player can still win several.
+- **Ties go to whoever got there first.**
+- **Awards are for everyone**, unlike XP, because the server works them out and
+  nobody can edit them.
 
 ## Scoring
 

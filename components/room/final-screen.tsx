@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { copyText } from '@/components/client/copy';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Icon } from '@/components/ui/icon';
-import { formatResults, formatSeconds } from '@/lib/game/results';
+import { formatResults } from '@/lib/game/results';
 import type { StandingView } from '@/types/events';
+import { Awards } from './awards';
 import { LeaveRoom } from './leave-room';
 import { MatchReport } from './match-report';
 import { ReviewAnswers } from './review-answers';
@@ -46,7 +46,7 @@ function Podium({ standings }: { standings: StandingView[] }) {
 }
 
 export function FinalScreen({ connection, snapshot }: ScreenProps) {
-  const { standings, fastest, you, review, recap, countedRounds, settings, packs, hostName } = snapshot;
+  const { standings, awards, you, review, recap, countedRounds, settings, packs, hostName } = snapshot;
   const [copied, setCopied] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,7 +54,7 @@ export function FinalScreen({ connection, snapshot }: ScreenProps) {
     packName: packs.find(({ id }) => id === settings.packId)?.name ?? 'Quiz',
     questionCount: countedRounds,
     standings,
-    fastest,
+    awards,
   });
   const winners = standings.filter(({ rank, score }) => rank === 1 && score > 0).map(({ nickname }) => nickname);
   const title =
@@ -115,6 +115,7 @@ export function FinalScreen({ connection, snapshot }: ScreenProps) {
         </div>
       )}
 
+      <Awards awards={awards} youId={you.id} />
       <MatchReport snapshot={snapshot} />
       {recap && <StudyList recap={recap} />}
 
@@ -124,15 +125,6 @@ export function FinalScreen({ connection, snapshot }: ScreenProps) {
             Full ranking
           </h2>
           <StandingsList standings={standings} youId={you.id} />
-          {fastest && (
-            <div className="mt-4 flex items-start gap-2.5 text-lg">
-              <Icon name="bolt" className="mt-0.5 size-6 text-marigold-line" />
-              <p>
-                <strong>Fastest correct answer:</strong> {fastest.nickname} typed “{fastest.text}” in{' '}
-                {formatSeconds(fastest.responseMs)}.
-              </p>
-            </div>
-          )}
         </section>
       )}
       {review && <ReviewAnswers review={review} youId={you.id} connection={connection} />}

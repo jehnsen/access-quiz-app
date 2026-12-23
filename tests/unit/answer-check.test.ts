@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allowedTypos, isCorrectAnswer, judgeAnswer } from '../../lib/game/answer-check';
+import { allowedTypos, closeness, isCorrectAnswer, isNearMiss, judgeAnswer } from '../../lib/game/answer-check';
 import { levenshtein } from '../../lib/game/levenshtein';
 import { canonicalNumber, normalizeText } from '../../lib/game/normalize';
 
@@ -195,5 +195,29 @@ describe('number answers', () => {
 
   it('reports a listed near-miss as rejected', () => {
     expect(judgeAnswer(number(['206'], [], ['208']), '208')).toBe('rejected');
+  });
+});
+
+describe('near misses', () => {
+  it('scores how much of the nearest accepted answer a guess got right', () => {
+    expect(closeness(text(['Jupiter']), 'jupiter')).toBe(1);
+    expect(closeness(text(['Fission']), 'fusion')).toBeCloseTo(5 / 7);
+    expect(closeness(text(['Mars', 'Jupiter']), 'jupitr')).toBeCloseTo(6 / 7);
+    expect(closeness(text(['Jupiter']), '')).toBe(0);
+  });
+
+  it.each([
+    ['fusion', ['Fission'], true],
+    ['Apollo 13', ['Apollo 11'], true],
+    ['Canberra', ['Sydney'], false],
+    ['my forehead', ['Jupiter'], false],
+    ['Ag', ['Au'], false],
+  ])('%j for %j is a near miss: %s', (guess, answers, expected) => {
+    expect(isNearMiss(text(answers), guess)).toBe(expected);
+  });
+
+  it('never calls a number close', () => {
+    expect(closeness(number(['1969']), '1968')).toBeNull();
+    expect(isNearMiss(number(['1969']), '1968')).toBe(false);
   });
 });

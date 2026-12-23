@@ -1,4 +1,5 @@
 import type { PackError } from '../lib/game/packs';
+import type { NamedAward } from '../lib/game/results';
 import type { RecapEntry } from '../lib/game/progress';
 import type { Standing } from '../lib/game/scoring';
 import type { QuestionCount, SecondsPerQuestion } from '../lib/game/settings';
@@ -52,6 +53,8 @@ export interface RevealedAnswer {
   responseMs: number;
   correct: boolean;
   overruled: boolean;
+  /** Spelled nearly like an accepted answer. Only worth saying when it is wrong. */
+  close: boolean;
   points: number;
   streakBonus: number;
 }
@@ -75,12 +78,7 @@ export interface StandingView extends Standing {
   gained: number;
 }
 
-export interface FastestView {
-  nickname: string;
-  responseMs: number;
-  text: string;
-  question: string;
-}
+export type AwardView = NamedAward;
 
 export interface TimerView {
   remainingMs: number;
@@ -113,7 +111,8 @@ export interface RoomSnapshot {
   /** Only present during the reveal phase. */
   reveal: RevealView | null;
   standings: StandingView[];
-  fastest: FastestView | null;
+  /** Only present once the game is finished. */
+  awards: AwardView[];
   /** Revealed rounds that counted, for "7 of 10 correct". */
   countedRounds: number;
   /** Every revealed round, newest first. Sent to the host only, for overruling. */

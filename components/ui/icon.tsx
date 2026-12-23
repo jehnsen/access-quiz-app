@@ -15,6 +15,9 @@ const PATHS = {
   lock: 'M5 11h14v10H5z M8 11V7l2-3h4l2 3v4',
   check: 'M4 12l5 6L20 6',
   leave: 'M14 4H5v16h9 M10 12h11 M17 8l4 4-4 4',
+  hourglass: 'M6 3h12 M6 21h12 M7 3v3l5 6-5 6v3 M17 3v3l-5 6 5 6v3',
+  target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 12h.01',
+  megaphone: 'M3 10v4h4l9 5V5l-9 5z M7 14l1 6h3l-1-5 M19 9a4 4 0 0 1 0 6',
 } as const;
 
 export type IconName = keyof typeof PATHS;
