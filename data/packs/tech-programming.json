@@ -1,0 +1,427 @@
+{
+  "id": "tech-programming",
+  "name": "Tech & Programming",
+  "description": "Acronyms, algorithms and computing history.",
+  "questions": [
+    {
+      "id": "tp-cpu",
+      "category": "Hardware",
+      "question": "What does CPU stand for?",
+      "type": "text",
+      "answers": [
+        "Central processing unit",
+        "Central processor unit"
+      ],
+      "reject": [
+        "Computer processing unit"
+      ],
+      "explanation": "The CPU carries out the instructions that make up a program.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "tp-html",
+      "category": "Web",
+      "question": "What does HTML stand for?",
+      "type": "text",
+      "answers": [
+        "HyperText Markup Language",
+        "Hyper Text Markup Language"
+      ],
+      "reject": [
+        "HyperText Machine Language"
+      ],
+      "explanation": "HTML describes the structure of a web page; it is a markup language, not a programming language.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "tp-byte",
+      "category": "Fundamentals",
+      "question": "How many bits are in one modern byte?",
+      "type": "number",
+      "answers": [
+        "8",
+        "eight"
+      ],
+      "reject": [
+        "4",
+        "16"
+      ],
+      "units": [
+        "bits"
+      ],
+      "explanation": "Eight bits can represent 256 different values.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "tp-linux",
+      "category": "History",
+      "question": "Who created the Linux kernel?",
+      "type": "text",
+      "answers": [
+        "Linus Torvalds",
+        "Torvalds",
+        "Linus"
+      ],
+      "reject": [
+        "Richard Stallman",
+        "Bill Gates"
+      ],
+      "explanation": "Torvalds announced it in 1991 as \"just a hobby\".",
+      "difficulty": "easy"
+    },
+    {
+      "id": "tp-git",
+      "category": "Tools",
+      "question": "Which version control system is GitHub built around?",
+      "type": "text",
+      "answers": [
+        "Git"
+      ],
+      "reject": [
+        "Subversion",
+        "SVN",
+        "Mercurial"
+      ],
+      "explanation": "Git was written in 2005 to manage development of the Linux kernel.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "tp-stack",
+      "category": "Data structures",
+      "question": "Which data structure is last in, first out?",
+      "type": "text",
+      "answers": [
+        "Stack",
+        "Stacks"
+      ],
+      "reject": [
+        "Queue",
+        "Heap"
+      ],
+      "explanation": "Think of a stack of plates. A queue is first in, first out.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "tp-sql",
+      "category": "Databases",
+      "question": "What does SQL stand for?",
+      "type": "text",
+      "answers": [
+        "Structured Query Language"
+      ],
+      "reject": [
+        "Standard Query Language",
+        "Simple Query Language"
+      ],
+      "explanation": "It grew out of a 1970s IBM language called SEQUEL.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "tp-https-port",
+      "category": "Networking",
+      "question": "What is the default port for HTTPS?",
+      "type": "number",
+      "answers": [
+        "443"
+      ],
+      "reject": [
+        "80",
+        "8080",
+        "8443",
+        "22"
+      ],
+      "explanation": "Plain HTTP uses port 80.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "tp-404",
+      "category": "Web",
+      "question": "Which HTTP status code means \"Not Found\"?",
+      "type": "number",
+      "answers": [
+        "404"
+      ],
+      "reject": [
+        "400",
+        "403",
+        "500"
+      ],
+      "explanation": "Codes in the 400s mean the problem is with the request.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "tp-binary-five",
+      "category": "Fundamentals",
+      "question": "How do you write the decimal number 5 in binary?",
+      "type": "number",
+      "answers": [
+        "101"
+      ],
+      "reject": [
+        "110",
+        "100",
+        "111"
+      ],
+      "explanation": "101 in binary is 4 + 0 + 1.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "tp-recursion",
+      "category": "Fundamentals",
+      "question": "What is it called when a function calls itself?",
+      "type": "text",
+      "answers": [
+        "Recursion",
+        "Recursive",
+        "Recursive function",
+        "Recursive call"
+      ],
+      "reject": [
+        "Iteration",
+        "Loop"
+      ],
+      "explanation": "Every recursion needs a base case, or it never stops.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "tp-python",
+      "category": "Languages",
+      "question": "Which programming language did Guido van Rossum create?",
+      "type": "text",
+      "answers": [
+        "Python"
+      ],
+      "reject": [
+        "Ruby",
+        "Perl"
+      ],
+      "explanation": "It is named after the comedy group Monty Python, not the snake.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "tp-javascript",
+      "category": "Languages",
+      "question": "Which programming language did Brendan Eich create at Netscape in 1995?",
+      "type": "text",
+      "answers": [
+        "JavaScript",
+        "JS",
+        "LiveScript",
+        "Mocha"
+      ],
+      "reject": [
+        "Java",
+        "TypeScript"
+      ],
+      "explanation": "He wrote the first version in about ten days. It was called Mocha, then LiveScript, before the final name.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "tp-url",
+      "category": "Web",
+      "question": "What does URL stand for?",
+      "type": "text",
+      "answers": [
+        "Uniform Resource Locator",
+        "Universal Resource Locator"
+      ],
+      "reject": [
+        "Uniform Resource Link",
+        "Uniform Resource Identifier"
+      ],
+      "explanation": "A URL says both what a resource is called and how to reach it.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "tp-binary-search",
+      "category": "Algorithms",
+      "question": "In Big O notation, what is the worst-case time complexity of binary search?",
+      "type": "text",
+      "answers": [
+        "O(log n)",
+        "log n",
+        "logarithmic",
+        "logarithmic time",
+        "O(log2 n)",
+        "log2 n"
+      ],
+      "reject": [
+        "O(n)",
+        "O(n log n)",
+        "n log n",
+        "O(1)"
+      ],
+      "explanation": "Each step halves the search space, so a million items need only about 20 steps.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "tp-https-s",
+      "category": "Web",
+      "question": "What does the \"S\" in HTTPS stand for?",
+      "type": "text",
+      "answers": [
+        "Secure"
+      ],
+      "reject": [
+        "Security",
+        "Server",
+        "Socket"
+      ],
+      "explanation": "HTTPS is HTTP sent over an encrypted TLS connection.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "tp-java",
+      "category": "History",
+      "question": "Which company originally developed the Java programming language?",
+      "type": "text",
+      "answers": [
+        "Sun Microsystems",
+        "Sun"
+      ],
+      "reject": [
+        "Oracle",
+        "Microsoft",
+        "IBM"
+      ],
+      "explanation": "Sun released Java in 1995. Oracle took it over when it bought Sun in 2010.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "tp-ram",
+      "category": "Hardware",
+      "question": "What does RAM stand for?",
+      "type": "text",
+      "answers": [
+        "Random Access Memory"
+      ],
+      "reject": [
+        "Read Access Memory",
+        "Rapid Access Memory"
+      ],
+      "explanation": "\"Random access\" means any location can be read equally quickly.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "tp-and-gate",
+      "category": "Fundamentals",
+      "question": "Which basic logic gate outputs true only when both of its inputs are true?",
+      "type": "text",
+      "answers": [
+        "AND",
+        "AND gate"
+      ],
+      "reject": [
+        "OR",
+        "OR gate",
+        "NAND",
+        "NAND gate",
+        "XOR",
+        "XNOR"
+      ],
+      "explanation": "A NAND gate gives exactly the opposite result.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "tp-hex-ff",
+      "category": "Fundamentals",
+      "question": "What is the hexadecimal number FF in decimal?",
+      "type": "number",
+      "answers": [
+        "255"
+      ],
+      "reject": [
+        "256",
+        "15",
+        "16"
+      ],
+      "explanation": "FF is 15 × 16 + 15, the largest value one byte can hold.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "tp-bubble-sort",
+      "category": "Algorithms",
+      "question": "Which simple sorting algorithm repeatedly swaps neighbouring items so that large values \"float\" to the end?",
+      "type": "text",
+      "answers": [
+        "Bubble sort",
+        "Bubblesort",
+        "Bubble"
+      ],
+      "reject": [
+        "Insertion sort",
+        "Selection sort",
+        "Merge sort",
+        "Quicksort"
+      ],
+      "explanation": "It is easy to teach but slow on large lists, taking O(n²) time.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "tp-css",
+      "category": "Web",
+      "question": "What does CSS stand for?",
+      "type": "text",
+      "answers": [
+        "Cascading Style Sheets",
+        "Cascading Style Sheet"
+      ],
+      "reject": [
+        "Computer Style Sheets",
+        "Creative Style Sheets"
+      ],
+      "explanation": "\"Cascading\" describes how conflicting styles are resolved.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "tp-index-zero",
+      "category": "Fundamentals",
+      "question": "In C, Java and JavaScript, what is the index of the first element of an array?",
+      "type": "number",
+      "answers": [
+        "0",
+        "zero"
+      ],
+      "reject": [
+        "1",
+        "one"
+      ],
+      "explanation": "The index is an offset from the start, so the first element is 0 steps away.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "tp-api",
+      "category": "Fundamentals",
+      "question": "What does API stand for?",
+      "type": "text",
+      "answers": [
+        "Application Programming Interface",
+        "Application Program Interface"
+      ],
+      "reject": [
+        "Application Protocol Interface"
+      ],
+      "explanation": "An API is the agreed way for one piece of software to talk to another.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "tp-lovelace",
+      "category": "History",
+      "question": "Which 19th-century mathematician is often called the first computer programmer?",
+      "type": "text",
+      "answers": [
+        "Ada Lovelace",
+        "Lovelace",
+        "Ada",
+        "Ada King",
+        "Augusta Ada King"
+      ],
+      "reject": [
+        "Charles Babbage",
+        "Grace Hopper"
+      ],
+      "explanation": "Her 1843 notes describe an algorithm for Charles Babbage's proposed Analytical Engine.",
+      "difficulty": "medium"
+    }
+  ]
+}

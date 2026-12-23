@@ -1,0 +1,172 @@
+import type { PackError } from '../lib/game/packs';
+import type { Standing } from '../lib/game/scoring';
+import type { QuestionCount, SecondsPerQuestion } from '../lib/game/settings';
+import type { Difficulty, Phase, QuestionType } from '../lib/game/types';
+import type { ErrorCode } from './errors';
+import type { ClientEvent, ClientPayload } from './payloads';
+
+export interface PlayerView {
+  id: string;
+  nickname: string;
+  connected: boolean;
+  isHost: boolean;
+  /** Joined mid-game and enters at the next question. */
+  waiting: boolean;
+}
+
+export interface PackSummary {
+  id: string;
+  name: string;
+  description: string;
+  questionCount: number;
+}
+
+export interface SettingsView {
+  packId: string;
+  questionCount: QuestionCount;
+  secondsPerQuestion: SecondsPerQuestion;
+  hostPlays: boolean;
+}
+
+/** Everything a player may see before the reveal. Never add answers here. */
+export interface QuestionView {
+  text: string;
+  category: string;
+  difficulty: Difficulty;
+  type: QuestionType;
+}
+
+export interface RoundView {
+  index: number;
+  total: number;
+  /** Null during the countdown and while the question is paused. */
+  question: QuestionView | null;
+  answeredIds: string[];
+}
+
+export interface RevealedAnswer {
+  playerId: string;
+  nickname: string;
+  text: string;
+  responseMs: number;
+  correct: boolean;
+  overruled: boolean;
+  points: number;
+  streakBonus: number;
+}
+
+export interface RevealView {
+  roundIndex: number;
+  question: string;
+  correctAnswer: string;
+  explanation: string;
+  skipped: boolean;
+  /** Fastest first. */
+  answers: RevealedAnswer[];
+  /** Nicknames of players who gave no answer. */
+  blanks: string[];
+}
+
+export interface StandingView extends Standing {
+  previousRank: number | null;
+  gained: number;
+}
+
+export interface FastestView {
+  nickname: string;
+  responseMs: number;
+  text: string;
+  question: string;
+}
+
+export interface TimerView {
+  remainingMs: number;
+  durationMs: number;
+}
+
+export interface YouView {
+  id: string;
+  nickname: string | null;
+  isPlayer: boolean;
+  isHost: boolean;
+  waiting: boolean;
+  /** Your own locked answer for the current round. */
+  answer: { text: string; responseMs: number } | null;
+}
+
+export interface RoomSnapshot {
+  code: string;
+  phase: Phase;
+  paused: boolean;
+  timer: TimerView | null;
+  hostName: string;
+  hostConnected: boolean;
+  settings: SettingsView;
+  packs: PackSummary[];
+  players: PlayerView[];
+  round: RoundView | null;
+  /** Only present during the reveal phase. */
+  reveal: RevealView | null;
+  standings: StandingView[];
+  fastest: FastestView | null;
+  /** Revealed rounds that counted, for "7 of 10 correct". */
+  countedRounds: number;
+  /** Every revealed round, newest first. Sent to the host only, for overruling. */
+  review: RevealView[] | null;
+  you: YouView;
+}
+
+export interface RoomPreview {
+  phase: Phase;
+  playerCount: number;
+  /** 1-based number of the question in play, or null outside a game. */
+  questionNumber: number | null;
+  questionCount: number;
+}
+
+export interface RoundProgress {
+  roundIndex: number;
+  answeredIds: string[];
+}
+
+export interface Credentials {
+  code: string;
+  sessionToken: string;
+  /** Present only for the host. */
+  hostToken: string | null;
+}
+
+export interface Failure {
+  ok: false;
+  error: ErrorCode;
+  message: string;
+  packErrors?: PackError[];
+}
+
+export type Reply<T> = { ok: true; data: T } | Failure;
+
+interface ReplyData {
+  'room:create': Credentials;
+  'room:peek': RoomPreview;
+  'room:join': Credentials;
+  'session:resume': Credentials;
+  'host:settings': null;
+  'host:play': null;
+  'host:pack': PackSummary;
+  'host:control': null;
+  'host:overrule': null;
+  'answer:submit': { responseMs: number };
+}
+
+export type ReplyFor<E extends ClientEvent> = Reply<ReplyData[E]>;
+
+export type ClientToServerEvents = {
+  [E in ClientEvent]: (payload: ClientPayload<E>, reply: (reply: ReplyFor<E>) => void) => void;
+};
+
+export interface ServerToClientEvents {
+  'room:state': (snapshot: RoomSnapshot) => void;
+  'round:progress': (progress: RoundProgress) => void;
+  'host:granted': (grant: { hostToken: string }) => void;
+  'room:closed': () => void;
+}

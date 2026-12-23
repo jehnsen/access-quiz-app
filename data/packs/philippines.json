@@ -1,0 +1,439 @@
+{
+  "id": "philippines",
+  "name": "Philippines",
+  "description": "Places, history, symbols and food of the Philippines.",
+  "questions": [
+    {
+      "id": "ph-manila",
+      "category": "Geography",
+      "question": "What is the capital city of the Philippines?",
+      "type": "text",
+      "answers": [
+        "Manila",
+        "City of Manila",
+        "Manila City"
+      ],
+      "reject": [
+        "Quezon City",
+        "Makati",
+        "Cebu"
+      ],
+      "explanation": "Quezon City was the official capital from 1948 until 1976.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ph-noli",
+      "category": "Literature",
+      "question": "Who wrote the novel \"Noli Me Tangere\"?",
+      "type": "text",
+      "answers": [
+        "José Rizal",
+        "Rizal",
+        "Jose P. Rizal",
+        "Jose Protacio Rizal",
+        "Dr. Jose Rizal"
+      ],
+      "reject": [
+        "Andres Bonifacio"
+      ],
+      "explanation": "It was published in Berlin in 1887 and exposed abuses under Spanish rule.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ph-mayon",
+      "category": "Geography",
+      "question": "Which volcano in Albay is famous for its almost perfect cone?",
+      "type": "text",
+      "answers": [
+        "Mayon",
+        "Mayon Volcano",
+        "Mount Mayon",
+        "Mt. Mayon",
+        "Bulkang Mayon"
+      ],
+      "reject": [
+        "Taal",
+        "Pinatubo"
+      ],
+      "explanation": "Mayon is also one of the most active volcanoes in the country.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ph-apo",
+      "category": "Geography",
+      "question": "What is the highest mountain in the Philippines?",
+      "type": "text",
+      "answers": [
+        "Mount Apo",
+        "Mt. Apo",
+        "Apo"
+      ],
+      "reject": [
+        "Mount Pulag",
+        "Mt. Pulag",
+        "Pulag"
+      ],
+      "explanation": "Mount Apo is on Mindanao. Mount Pulag is the highest on Luzon.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ph-cagayan",
+      "category": "Geography",
+      "question": "What is the longest river in the Philippines?",
+      "type": "text",
+      "answers": [
+        "Cagayan River",
+        "Cagayan",
+        "Rio Grande de Cagayan"
+      ],
+      "reject": [
+        "Pasig River",
+        "Pasig",
+        "Agusan River"
+      ],
+      "explanation": "It runs north through the Cagayan Valley on Luzon to the Babuyan Channel.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ph-1898",
+      "category": "History",
+      "question": "In what year was Philippine independence from Spain proclaimed in Kawit, Cavite?",
+      "type": "number",
+      "answers": [
+        "1898"
+      ],
+      "reject": [
+        "1896",
+        "1946"
+      ],
+      "explanation": "It was proclaimed on 12 June 1898, the date now celebrated as Independence Day.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ph-peso",
+      "category": "Daily life",
+      "question": "What is the currency of the Philippines?",
+      "type": "text",
+      "answers": [
+        "Philippine peso",
+        "Peso",
+        "Pesos",
+        "Piso",
+        "PHP"
+      ],
+      "reject": [
+        "Dollar"
+      ],
+      "explanation": "One peso is divided into 100 centavos, or sentimo in Filipino.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ph-luzon",
+      "category": "Geography",
+      "question": "What is the largest island in the Philippines?",
+      "type": "text",
+      "answers": [
+        "Luzon"
+      ],
+      "reject": [
+        "Mindanao",
+        "Palawan"
+      ],
+      "explanation": "Luzon is the largest and Mindanao is second.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ph-sun-rays",
+      "category": "Symbols",
+      "question": "How many rays does the sun on the Philippine flag have?",
+      "type": "number",
+      "answers": [
+        "8",
+        "eight"
+      ],
+      "reject": [
+        "3",
+        "three",
+        "7",
+        "seven"
+      ],
+      "units": [
+        "rays"
+      ],
+      "explanation": "The rays stand for the first provinces to rise against Spanish rule.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ph-lapulapu",
+      "category": "History",
+      "question": "Which Mactan leader's forces defeated Ferdinand Magellan in 1521?",
+      "type": "text",
+      "answers": [
+        "Lapulapu",
+        "Lapu Lapu",
+        "Datu Lapulapu",
+        "Datu Lapu Lapu"
+      ],
+      "reject": [
+        "Rajah Humabon",
+        "Humabon"
+      ],
+      "explanation": "Magellan was killed in the Battle of Mactan on 27 April 1521.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ph-sampaguita",
+      "category": "Symbols",
+      "question": "What is the national flower of the Philippines?",
+      "type": "text",
+      "answers": [
+        "Sampaguita",
+        "Sampagita",
+        "Arabian jasmine",
+        "Jasmine"
+      ],
+      "reject": [
+        "Waling-waling",
+        "Ylang-ylang"
+      ],
+      "explanation": "The small, fragrant white flower is often strung into garlands.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ph-narra",
+      "category": "Symbols",
+      "question": "What is the national tree of the Philippines?",
+      "type": "text",
+      "answers": [
+        "Narra",
+        "Narra tree"
+      ],
+      "reject": [
+        "Molave",
+        "Acacia",
+        "Mango"
+      ],
+      "explanation": "Narra was declared the national tree in 1934 and is prized for its hard, reddish wood.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ph-eagle",
+      "category": "Symbols",
+      "question": "What is the national bird of the Philippines?",
+      "type": "text",
+      "answers": [
+        "Philippine eagle",
+        "Eagle",
+        "Monkey-eating eagle",
+        "Agila",
+        "Haribon"
+      ],
+      "reject": [
+        "Maya",
+        "Maya bird"
+      ],
+      "explanation": "The Philippine eagle replaced the maya as the national bird in 1995.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ph-bohol",
+      "category": "Geography",
+      "question": "The Chocolate Hills are in which island province?",
+      "type": "text",
+      "answers": [
+        "Bohol"
+      ],
+      "reject": [
+        "Cebu",
+        "Leyte"
+      ],
+      "explanation": "The grass on the limestone hills turns brown in the dry season, hence the name.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ph-intramuros",
+      "category": "History",
+      "question": "What is the historic walled district of Manila called?",
+      "type": "text",
+      "answers": [
+        "Intramuros"
+      ],
+      "reject": [
+        "Binondo",
+        "Fort Santiago"
+      ],
+      "explanation": "The name is Latin for \"within the walls\".",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ph-adobo",
+      "category": "Food",
+      "question": "Which Filipino dish is meat braised in vinegar, soy sauce, garlic, bay leaf and peppercorns?",
+      "type": "text",
+      "answers": [
+        "Adobo",
+        "Chicken adobo",
+        "Pork adobo",
+        "Adobong manok",
+        "Adobong baboy"
+      ],
+      "reject": [
+        "Sinigang",
+        "Afritada"
+      ],
+      "explanation": "The vinegar helps the dish keep without refrigeration.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ph-bonifacio",
+      "category": "History",
+      "question": "Which co-founder of the Katipunan was known as its \"Supremo\"?",
+      "type": "text",
+      "answers": [
+        "Andrés Bonifacio",
+        "Bonifacio"
+      ],
+      "reject": [
+        "José Rizal",
+        "Emilio Aguinaldo",
+        "Emilio Jacinto"
+      ],
+      "explanation": "The Katipunan was founded in Manila in July 1892.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ph-baybayin",
+      "category": "Culture",
+      "question": "What is the pre-colonial Tagalog writing script called?",
+      "type": "text",
+      "answers": [
+        "Baybayin",
+        "Alibata"
+      ],
+      "reject": [
+        "Abakada"
+      ],
+      "explanation": "The name comes from \"baybay\", to spell. \"Alibata\" is a 20th-century nickname for it.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ph-visayas",
+      "category": "Geography",
+      "question": "Which main island group lies between Luzon and Mindanao?",
+      "type": "text",
+      "answers": [
+        "Visayas",
+        "Visayan Islands",
+        "Bisayas",
+        "Kabisayaan"
+      ],
+      "reject": [
+        "Palawan",
+        "Sulu"
+      ],
+      "explanation": "It includes Cebu, Bohol, Panay, Negros, Leyte and Samar.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ph-pinatubo",
+      "category": "Geography",
+      "question": "Which Luzon volcano had a colossal eruption on 15 June 1991?",
+      "type": "text",
+      "answers": [
+        "Mount Pinatubo",
+        "Mt. Pinatubo",
+        "Pinatubo"
+      ],
+      "reject": [
+        "Mayon",
+        "Taal",
+        "Mount Mayon"
+      ],
+      "explanation": "It was one of the largest eruptions of the 20th century and briefly cooled the whole planet.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ph-aguinaldo",
+      "category": "History",
+      "question": "Who became president of the First Philippine Republic in 1899?",
+      "type": "text",
+      "answers": [
+        "Emilio Aguinaldo",
+        "Aguinaldo"
+      ],
+      "reject": [
+        "Manuel Quezon",
+        "Manuel L. Quezon",
+        "Andres Bonifacio",
+        "Manuel Roxas"
+      ],
+      "explanation": "He was inaugurated in Malolos, Bulacan, on 23 January 1899.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ph-anthem",
+      "category": "Symbols",
+      "question": "What is the title of the Philippine national anthem?",
+      "type": "text",
+      "answers": [
+        "Lupang Hinirang"
+      ],
+      "reject": [
+        "Bayang Magiliw",
+        "Ako ay Pilipino"
+      ],
+      "explanation": "\"Bayang magiliw\" is only its first line. The title means \"Chosen Land\".",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ph-ifugao",
+      "category": "Geography",
+      "question": "The rice terraces of Banaue and Batad are in which province?",
+      "type": "text",
+      "answers": [
+        "Ifugao",
+        "Ifugao Province"
+      ],
+      "reject": [
+        "Benguet",
+        "Mountain Province",
+        "Kalinga"
+      ],
+      "explanation": "The terraces were carved into the Cordillera mountains and are still farmed today.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "ph-baguio",
+      "category": "Geography",
+      "question": "Which city is known as the \"Summer Capital of the Philippines\"?",
+      "type": "text",
+      "answers": [
+        "Baguio",
+        "Baguio City"
+      ],
+      "reject": [
+        "Tagaytay",
+        "Tagaytay City"
+      ],
+      "explanation": "Its height, about 1,500 metres above sea level, keeps it cool all year.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "ph-edsa",
+      "category": "History",
+      "question": "In what year did the People Power Revolution take place on EDSA?",
+      "type": "number",
+      "answers": [
+        "1986"
+      ],
+      "reject": [
+        "1983",
+        "1972",
+        "1987",
+        "2001"
+      ],
+      "explanation": "The largely peaceful protests ran from 22 to 25 February 1986.",
+      "difficulty": "medium"
+    }
+  ]
+}

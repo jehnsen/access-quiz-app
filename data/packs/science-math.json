@@ -1,0 +1,476 @@
+{
+  "id": "science-math",
+  "name": "Science & Math",
+  "description": "Atoms, planets, bodies and numbers.",
+  "questions": [
+    {
+      "id": "sm-fission",
+      "category": "Physics",
+      "question": "What do we call splitting a heavy atomic nucleus into smaller nuclei?",
+      "type": "text",
+      "answers": [
+        "Fission",
+        "Nuclear fission",
+        "Atomic fission",
+        "Fision",
+        "Nuclear fision"
+      ],
+      "reject": [
+        "Fusion",
+        "Nuclear fusion",
+        "Atomic fusion"
+      ],
+      "explanation": "Fission splits nuclei apart; fusion joins light nuclei together.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sm-decay",
+      "category": "Physics",
+      "question": "What is the process in which an unstable atomic nucleus loses energy by emitting radiation?",
+      "type": "text",
+      "answers": [
+        "Radioactive decay",
+        "Nuclear decay",
+        "Radioactivity",
+        "Decay",
+        "Radioactive disintegration",
+        "Nuclear disintegration"
+      ],
+      "reject": [
+        "Fission",
+        "Nuclear fission"
+      ],
+      "explanation": "Radioactive decay is random for one atom but predictable for many, which is what half-life measures.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sm-circle",
+      "category": "Math",
+      "question": "How many degrees are there in a full circle?",
+      "type": "number",
+      "answers": [
+        "360"
+      ],
+      "reject": [
+        "180"
+      ],
+      "units": [
+        "degrees",
+        "degree",
+        "deg",
+        "°"
+      ],
+      "explanation": "A full turn is 360 degrees; a half turn is 180.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sm-mercury",
+      "category": "Astronomy",
+      "question": "Which planet is closest to the Sun?",
+      "type": "text",
+      "answers": [
+        "Mercury"
+      ],
+      "reject": [
+        "Venus"
+      ],
+      "explanation": "Mercury orbits the Sun in just 88 Earth days.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sm-gold",
+      "category": "Chemistry",
+      "question": "What is the chemical symbol for gold?",
+      "type": "text",
+      "answers": [
+        "Au"
+      ],
+      "reject": [
+        "Ag",
+        "Go",
+        "Gd"
+      ],
+      "explanation": "Au comes from \"aurum\", the Latin word for gold. Ag is silver.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sm-mitochondria",
+      "category": "Biology",
+      "question": "Which organelle is often called the powerhouse of the cell?",
+      "type": "text",
+      "answers": [
+        "Mitochondria",
+        "Mitochondrion"
+      ],
+      "reject": [
+        "Chloroplast",
+        "Nucleus"
+      ],
+      "explanation": "Mitochondria produce most of the ATP that cells use for energy.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sm-co2",
+      "category": "Biology",
+      "question": "Which gas do plants take in from the air for photosynthesis?",
+      "type": "text",
+      "answers": [
+        "Carbon dioxide",
+        "CO2"
+      ],
+      "reject": [
+        "Carbon monoxide",
+        "CO",
+        "Oxygen",
+        "O2"
+      ],
+      "explanation": "Plants combine carbon dioxide with water to make sugar, and release oxygen.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sm-root-144",
+      "category": "Math",
+      "question": "What is the positive square root of 144?",
+      "type": "number",
+      "answers": [
+        "12",
+        "twelve"
+      ],
+      "reject": [
+        "14",
+        "72"
+      ],
+      "explanation": "12 × 12 = 144.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sm-bones",
+      "category": "Biology",
+      "question": "How many bones does a typical adult human have?",
+      "type": "number",
+      "answers": [
+        "206"
+      ],
+      "reject": [
+        "208",
+        "270"
+      ],
+      "units": [
+        "bones"
+      ],
+      "explanation": "Babies have more; several bones fuse together as we grow.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sm-gravity",
+      "category": "Physics",
+      "question": "Which force keeps the planets in orbit around the Sun?",
+      "type": "text",
+      "answers": [
+        "Gravity",
+        "Gravitation",
+        "Gravitational force",
+        "Force of gravity",
+        "Gravitational pull",
+        "Gravitational attraction"
+      ],
+      "reject": [
+        "Magnetism",
+        "Centrifugal force"
+      ],
+      "explanation": "The Sun's gravity constantly bends the planets' paths into orbits.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sm-prime",
+      "category": "Math",
+      "question": "What is the smallest prime number?",
+      "type": "number",
+      "answers": [
+        "2",
+        "two"
+      ],
+      "reject": [
+        "1",
+        "one",
+        "3",
+        "three"
+      ],
+      "explanation": "1 is not prime because a prime needs exactly two divisors. 2 is also the only even prime.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sm-hypotenuse",
+      "category": "Math",
+      "question": "What is the longest side of a right triangle called?",
+      "type": "text",
+      "answers": [
+        "Hypotenuse"
+      ],
+      "reject": [
+        "Hypothesis",
+        "Hippopotamus"
+      ],
+      "explanation": "It is always the side opposite the right angle.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sm-boiling",
+      "category": "Chemistry",
+      "question": "At what temperature, in whole degrees Celsius, does pure water boil at sea level?",
+      "type": "number",
+      "answers": [
+        "100",
+        "one hundred"
+      ],
+      "reject": [
+        "212",
+        "90"
+      ],
+      "units": [
+        "degrees celsius",
+        "degree celsius",
+        "degrees centigrade",
+        "celsius",
+        "°C",
+        "C",
+        "degrees",
+        "degree",
+        "deg",
+        "°"
+      ],
+      "explanation": "It is 212 on the Fahrenheit scale, and lower at high altitude.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sm-red-cells",
+      "category": "Biology",
+      "question": "Which type of blood cell carries oxygen around the body?",
+      "type": "text",
+      "answers": [
+        "Red blood cells",
+        "Red blood cell",
+        "Red cells",
+        "Red",
+        "RBC",
+        "Erythrocytes",
+        "Erythrocyte"
+      ],
+      "reject": [
+        "White blood cells",
+        "White",
+        "Platelets"
+      ],
+      "explanation": "Red blood cells carry oxygen with the help of the protein haemoglobin.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sm-salt",
+      "category": "Chemistry",
+      "question": "What is the chemical name of common table salt?",
+      "type": "text",
+      "answers": [
+        "Sodium chloride",
+        "NaCl"
+      ],
+      "reject": [
+        "Sodium chlorate",
+        "Sodium chlorite",
+        "Sodium",
+        "Potassium chloride"
+      ],
+      "explanation": "Each formula unit pairs one sodium ion with one chloride ion.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sm-power-two",
+      "category": "Math",
+      "question": "What is 2 to the power of 10?",
+      "type": "number",
+      "answers": [
+        "1024"
+      ],
+      "reject": [
+        "1000",
+        "20",
+        "512",
+        "2048"
+      ],
+      "explanation": "This is why a kibibyte is 1,024 bytes.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sm-newton",
+      "category": "Physics",
+      "question": "Which scientist set out three laws of motion in his 1687 book, the \"Principia\"?",
+      "type": "text",
+      "answers": [
+        "Isaac Newton",
+        "Sir Isaac Newton",
+        "Newton"
+      ],
+      "reject": [
+        "Galileo",
+        "Einstein"
+      ],
+      "explanation": "The same book also introduced his law of universal gravitation.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sm-ohm",
+      "category": "Physics",
+      "question": "What is the SI unit of electrical resistance?",
+      "type": "text",
+      "answers": [
+        "Ohm",
+        "Ohms",
+        "Ω"
+      ],
+      "reject": [
+        "Volt",
+        "Ampere",
+        "Watt"
+      ],
+      "explanation": "It is named after Georg Ohm. One ohm lets one volt push one ampere.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sm-nitrogen",
+      "category": "Chemistry",
+      "question": "Which gas makes up most of Earth's atmosphere?",
+      "type": "text",
+      "answers": [
+        "Nitrogen",
+        "N2"
+      ],
+      "reject": [
+        "Oxygen",
+        "Hydrogen",
+        "Carbon dioxide"
+      ],
+      "explanation": "Dry air is about 78% nitrogen and 21% oxygen.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sm-heptagon",
+      "category": "Math",
+      "question": "How many sides does a heptagon have?",
+      "type": "number",
+      "answers": [
+        "7",
+        "seven"
+      ],
+      "reject": [
+        "6",
+        "six",
+        "8",
+        "eight"
+      ],
+      "units": [
+        "sides"
+      ],
+      "explanation": "\"Hepta\" is Greek for seven. Six sides make a hexagon.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sm-chlorophyll",
+      "category": "Biology",
+      "question": "Which green pigment lets plants absorb light for photosynthesis?",
+      "type": "text",
+      "answers": [
+        "Chlorophyll"
+      ],
+      "reject": [
+        "Chloroplast"
+      ],
+      "explanation": "Chlorophyll reflects green light, so leaves look green. Chloroplasts are the structures that hold it.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sm-igneous",
+      "category": "Earth science",
+      "question": "Which type of rock forms when magma or lava cools and hardens?",
+      "type": "text",
+      "answers": [
+        "Igneous",
+        "Igneous rock",
+        "Igneous rocks"
+      ],
+      "reject": [
+        "Sedimentary",
+        "Metamorphic"
+      ],
+      "explanation": "The word comes from \"ignis\", Latin for fire. Granite and basalt are examples.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "sm-hydrogen",
+      "category": "Chemistry",
+      "question": "Which element has the atomic number 1?",
+      "type": "text",
+      "answers": [
+        "Hydrogen",
+        "H"
+      ],
+      "reject": [
+        "Helium",
+        "Oxygen"
+      ],
+      "explanation": "A hydrogen atom has a single proton. It is the most common element in the universe.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "sm-minus-forty",
+      "category": "Math",
+      "question": "At what temperature do the Celsius and Fahrenheit scales show the same number?",
+      "type": "number",
+      "answers": [
+        "-40",
+        "minus 40",
+        "negative 40",
+        "minus forty",
+        "negative forty"
+      ],
+      "reject": [
+        "40",
+        "0",
+        "32"
+      ],
+      "units": [
+        "degrees celsius",
+        "degrees fahrenheit",
+        "°C",
+        "°F",
+        "C",
+        "F",
+        "degrees",
+        "degree",
+        "deg",
+        "°"
+      ],
+      "explanation": "Below that point, Fahrenheit numbers are lower than Celsius ones.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "sm-triangle",
+      "category": "Math",
+      "question": "What do the interior angles of a flat triangle add up to, in degrees?",
+      "type": "number",
+      "answers": [
+        "180"
+      ],
+      "reject": [
+        "360",
+        "90"
+      ],
+      "units": [
+        "degrees",
+        "degree",
+        "deg",
+        "°"
+      ],
+      "explanation": "A quadrilateral splits into two triangles, which is why its angles total 360.",
+      "difficulty": "easy"
+    }
+  ]
+}

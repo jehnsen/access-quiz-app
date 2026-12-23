@@ -1,0 +1,403 @@
+{
+  "id": "general-knowledge",
+  "name": "General Knowledge",
+  "description": "Geography, history, arts and everyday trivia.",
+  "questions": [
+    {
+      "id": "gk-canberra",
+      "category": "Geography",
+      "question": "What is the capital city of Australia?",
+      "type": "text",
+      "answers": [
+        "Canberra"
+      ],
+      "reject": [
+        "Sydney",
+        "Melbourne"
+      ],
+      "explanation": "Canberra was purpose-built as a compromise between rivals Sydney and Melbourne.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "gk-pacific",
+      "category": "Geography",
+      "question": "Which ocean is the largest by area?",
+      "type": "text",
+      "answers": [
+        "Pacific Ocean",
+        "Pacific"
+      ],
+      "reject": [
+        "Atlantic",
+        "Atlantic Ocean"
+      ],
+      "explanation": "The Pacific covers more area than all of the land on Earth combined.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "gk-violin",
+      "category": "Music",
+      "question": "How many strings does a standard violin have?",
+      "type": "number",
+      "answers": [
+        "4",
+        "four"
+      ],
+      "units": [
+        "strings"
+      ],
+      "explanation": "They are tuned to G, D, A and E.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "gk-mona-lisa",
+      "category": "Art",
+      "question": "Who painted the Mona Lisa?",
+      "type": "text",
+      "answers": [
+        "Leonardo da Vinci",
+        "da Vinci",
+        "Leonardo"
+      ],
+      "reject": [
+        "Michelangelo"
+      ],
+      "explanation": "Leonardo da Vinci began the portrait in Florence in the early 1500s.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "gk-yen",
+      "category": "Geography",
+      "question": "What is the currency of Japan?",
+      "type": "text",
+      "answers": [
+        "Yen",
+        "Japanese yen",
+        "JPY"
+      ],
+      "reject": [
+        "Yuan",
+        "Japanese yuan"
+      ],
+      "explanation": "The yen became Japan's official currency in 1871.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "gk-peru",
+      "category": "Geography",
+      "question": "In which country is Machu Picchu?",
+      "type": "text",
+      "answers": [
+        "Peru"
+      ],
+      "reject": [
+        "Mexico",
+        "Bolivia"
+      ],
+      "explanation": "The 15th-century Inca citadel sits high in the Peruvian Andes.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "gk-hamlet",
+      "category": "Literature",
+      "question": "Rosencrantz and Guildenstern are characters in which Shakespeare play?",
+      "type": "text",
+      "answers": [
+        "Hamlet"
+      ],
+      "reject": [
+        "Macbeth"
+      ],
+      "explanation": "They are Hamlet's old friends, sent by King Claudius to spy on him.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "gk-bat",
+      "category": "Nature",
+      "question": "What is the only kind of mammal capable of true, sustained flight?",
+      "type": "text",
+      "answers": [
+        "Bat",
+        "Bats"
+      ],
+      "reject": [
+        "Flying squirrel",
+        "Flying squirrels"
+      ],
+      "explanation": "Flying squirrels only glide; bats actually flap their wings and fly.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "gk-chess",
+      "category": "Games",
+      "question": "How many individual light and dark squares are on a standard chessboard?",
+      "type": "number",
+      "answers": [
+        "64",
+        "sixty-four",
+        "sixty four"
+      ],
+      "units": [
+        "squares"
+      ],
+      "explanation": "A chessboard has 8 rows of 8 squares.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "gk-seine",
+      "category": "Geography",
+      "question": "Which river flows through the centre of Paris?",
+      "type": "text",
+      "answers": [
+        "Seine",
+        "River Seine",
+        "Seine River"
+      ],
+      "reject": [
+        "Loire",
+        "Rhine"
+      ],
+      "explanation": "The Seine splits Paris into its Left Bank and Right Bank.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "gk-ottawa",
+      "category": "Geography",
+      "question": "What is the capital city of Canada?",
+      "type": "text",
+      "answers": [
+        "Ottawa"
+      ],
+      "reject": [
+        "Toronto",
+        "Montreal",
+        "Vancouver"
+      ],
+      "explanation": "Queen Victoria chose Ottawa as the capital in 1857.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "gk-flags",
+      "category": "Language",
+      "question": "What is the study of flags called?",
+      "type": "text",
+      "answers": [
+        "Vexillology"
+      ],
+      "explanation": "The word comes from the Latin \"vexillum\", a banner carried by Roman cavalry.",
+      "difficulty": "hard"
+    },
+    {
+      "id": "gk-berlin-wall",
+      "category": "History",
+      "question": "In what year did the Berlin Wall fall?",
+      "type": "number",
+      "answers": [
+        "1989"
+      ],
+      "reject": [
+        "1990",
+        "1991"
+      ],
+      "explanation": "Border crossings opened on the night of 9 November 1989.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "gk-moonlight",
+      "category": "Music",
+      "question": "Which composer wrote the \"Moonlight Sonata\"?",
+      "type": "text",
+      "answers": [
+        "Ludwig van Beethoven",
+        "Beethoven"
+      ],
+      "reject": [
+        "Mozart",
+        "Chopin"
+      ],
+      "explanation": "Beethoven finished the piano sonata in 1801; the nickname came later.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "gk-liberty",
+      "category": "History",
+      "question": "Which country gave the Statue of Liberty to the United States?",
+      "type": "text",
+      "answers": [
+        "France"
+      ],
+      "explanation": "The statue was a gift from the people of France and was dedicated in 1886.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "gk-vatican",
+      "category": "Geography",
+      "question": "What is the smallest country in the world by area?",
+      "type": "text",
+      "answers": [
+        "Vatican City",
+        "Vatican",
+        "Vatican City State",
+        "The Holy See"
+      ],
+      "reject": [
+        "Monaco",
+        "San Marino"
+      ],
+      "explanation": "Vatican City covers less than half a square kilometre, entirely inside Rome.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "gk-austen",
+      "category": "Literature",
+      "question": "Who wrote the novel \"Pride and Prejudice\"?",
+      "type": "text",
+      "answers": [
+        "Jane Austen",
+        "Austen"
+      ],
+      "reject": [
+        "Charlotte Bronte",
+        "Emily Bronte"
+      ],
+      "explanation": "It was published anonymously in 1813, credited only to \"the Author of Sense and Sensibility\".",
+      "difficulty": "medium"
+    },
+    {
+      "id": "gk-hummus",
+      "category": "Food",
+      "question": "What is the main ingredient of traditional hummus?",
+      "type": "text",
+      "answers": [
+        "Chickpeas",
+        "Chickpea",
+        "Garbanzo beans",
+        "Garbanzo",
+        "Garbanzos"
+      ],
+      "reject": [
+        "Lentils",
+        "Tahini"
+      ],
+      "explanation": "Hummus is the Arabic word for chickpeas.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "gk-starry-night",
+      "category": "Art",
+      "question": "Which Dutch artist painted \"The Starry Night\"?",
+      "type": "text",
+      "answers": [
+        "Vincent van Gogh",
+        "van Gogh",
+        "Vincent"
+      ],
+      "reject": [
+        "Rembrandt",
+        "Vermeer"
+      ],
+      "explanation": "Van Gogh painted it in 1889 while staying at an asylum in Saint-Rémy-de-Provence.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "gk-wellington",
+      "category": "Geography",
+      "question": "What is the capital city of New Zealand?",
+      "type": "text",
+      "answers": [
+        "Wellington"
+      ],
+      "reject": [
+        "Auckland",
+        "Christchurch"
+      ],
+      "explanation": "Auckland is bigger, but Wellington has been the capital since 1865.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "gk-soccer",
+      "category": "Sport",
+      "question": "How many players does one soccer team have on the field at kick-off, including the goalkeeper?",
+      "type": "number",
+      "answers": [
+        "11",
+        "eleven"
+      ],
+      "reject": [
+        "10",
+        "ten"
+      ],
+      "units": [
+        "players"
+      ],
+      "explanation": "Each side starts with ten outfield players and a goalkeeper.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "gk-mariana",
+      "category": "Geography",
+      "question": "The Challenger Deep, the deepest known point in the ocean, is in which trench?",
+      "type": "text",
+      "answers": [
+        "Mariana Trench",
+        "Marianas Trench",
+        "Mariana",
+        "Marianas"
+      ],
+      "reject": [
+        "Philippine Trench",
+        "Java Trench"
+      ],
+      "explanation": "The Mariana Trench lies in the western Pacific, near Guam.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "gk-siam",
+      "category": "History",
+      "question": "Which country was formerly known as Siam?",
+      "type": "text",
+      "answers": [
+        "Thailand"
+      ],
+      "reject": [
+        "Myanmar",
+        "Cambodia",
+        "Vietnam"
+      ],
+      "explanation": "Siam was renamed Thailand in 1939, and again for good in 1949.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "gk-pride",
+      "category": "Nature",
+      "question": "What is a group of lions called?",
+      "type": "text",
+      "answers": [
+        "Pride",
+        "A pride of lions"
+      ],
+      "reject": [
+        "Pack",
+        "Herd"
+      ],
+      "explanation": "A pride is usually made up of related females, their cubs and a few adult males.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "gk-piano",
+      "category": "Music",
+      "question": "How many keys does a standard full-size piano have?",
+      "type": "number",
+      "answers": [
+        "88",
+        "eighty-eight",
+        "eighty eight"
+      ],
+      "units": [
+        "keys"
+      ],
+      "explanation": "There are 52 white keys and 36 black keys.",
+      "difficulty": "medium"
+    }
+  ]
+}
