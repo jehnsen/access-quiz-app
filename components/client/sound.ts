@@ -34,20 +34,27 @@ let context: AudioContext | null = null;
 export function playSound(effect: SoundEffect): void {
   if (!isSoundOn() || typeof AudioContext === 'undefined') return;
   context ??= new AudioContext();
-  // After a refresh, browsers keep audio suspended until the next click or key.
-  if (context.state === 'suspended') void context.resume();
-  if (context.state !== 'running' && context.currentTime > 0) return;
+  const audio = context;
+  if (audio.state === 'running') return schedule(audio, effect);
+  // After a refresh, browsers hold audio back until the next click or key. By
+  // then this effect is old news, so only play it if the wait was short.
+  const requestedAt = performance.now();
+  void audio.resume().then(() => {
+    if (performance.now() - requestedAt < 300) schedule(audio, effect);
+  });
+}
 
-  const start = context.currentTime + 0.01;
+function schedule(audio: AudioContext, effect: SoundEffect): void {
+  const start = audio.currentTime + 0.01;
   for (const [frequency, startsAt, seconds] of EFFECTS[effect]) {
-    const oscillator = context.createOscillator();
-    const volume = context.createGain();
+    const oscillator = audio.createOscillator();
+    const volume = audio.createGain();
     oscillator.type = 'triangle';
     oscillator.frequency.value = frequency;
     volume.gain.setValueAtTime(0.0001, start + startsAt);
     volume.gain.exponentialRampToValueAtTime(0.18, start + startsAt + 0.01);
     volume.gain.exponentialRampToValueAtTime(0.0001, start + startsAt + seconds);
-    oscillator.connect(volume).connect(context.destination);
+    oscillator.connect(volume).connect(audio.destination);
     oscillator.start(start + startsAt);
     oscillator.stop(start + startsAt + seconds + 0.02);
   }

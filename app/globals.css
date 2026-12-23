@@ -1,0 +1,128 @@
+@import 'tailwindcss';
+
+/*
+ * Palette: a pine-green stage lit by marigold bulbs, on pale mint by day and
+ * deep pine by night. Text pairs meet WCAG AA; tests/e2e checks this with axe.
+ */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#e9f1ec, #081b18);
+  --surface: light-dark(#ffffff, #102a26);
+  --sunken: light-dark(#d8e5dd, #0c221e);
+  --ink: light-dark(#0f2e29, #eef6f1);
+  --muted: light-dark(#45605a, #a3bdb4);
+  --line: light-dark(#6b867e, #5f7d74);
+  --hairline: light-dark(#c4d5cc, #21433c);
+  --stage: light-dark(#0f4a42, #134f46);
+  --stage-deep: light-dark(#0a3832, #0c3a33);
+  --stage-ink: #f4faf6;
+  --stage-muted: #b5d3c9;
+  --marigold: #ffb81c;
+  --marigold-deep: #c98600;
+  --on-marigold: #1f1a05;
+  --fill: light-dark(#ffe2a0, #54410f);
+  --good: light-dark(#0b6b47, #7fdcae);
+  --good-bg: light-dark(#c9ecd8, #17443a);
+  --bad: light-dark(#b32d17, #ff9d88);
+  --bad-bg: light-dark(#fbdcd4, #4a231b);
+  --focus: light-dark(#0f2e29, #ffb81c);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-hairline: var(--hairline);
+  --color-stage: var(--stage);
+  --color-stage-deep: var(--stage-deep);
+  --color-stage-ink: var(--stage-ink);
+  --color-stage-muted: var(--stage-muted);
+  --color-marigold: var(--marigold);
+  --color-marigold-deep: var(--marigold-deep);
+  --color-on-marigold: var(--on-marigold);
+  --color-fill: var(--fill);
+  --color-good: var(--good);
+  --color-good-bg: var(--good-bg);
+  --color-bad: var(--bad);
+  --color-bad-bg: var(--bad-bg);
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-display: 'Bowlby One', 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --animate-pop: pop 260ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  --animate-rise: rise 480ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  --animate-chase: chase 1.2s linear infinite;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes chase {
+  0%,
+  35% {
+    background: var(--marigold);
+  }
+  36%,
+  100% {
+    background: var(--stage-deep);
+  }
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    overflow-wrap: anywhere;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  summary,
+  label:has(input[type='radio']:not(:disabled)) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  dialog::backdrop {
+    background: rgb(4 18 15 / 0.7);
+  }
+}
+
+@utility stage {
+  background: var(--stage);
+  color: var(--stage-ink);
+  --focus: var(--marigold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

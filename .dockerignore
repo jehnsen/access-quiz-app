@@ -1,0 +1,12 @@
+.git
+.next
+dist
+node_modules
+tests
+test-results
+playwright-report
+playwright.config.ts
+vitest.config.ts
+*.md
+.env
+.env.*

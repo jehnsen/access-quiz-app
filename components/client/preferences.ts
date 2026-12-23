@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { readStorage, writeStorage } from './storage';
+import { THEME_KEY } from './theme-script';
 
-export const THEME_KEY = 'quizgc:theme';
 const SOUND_KEY = 'quizgc:sound';
 
 export type Theme = 'light' | 'dark';
@@ -37,9 +37,6 @@ export function setTheme(theme: Theme): void {
   writeStorage('local', THEME_KEY, theme);
   notify();
 }
-
-/** Runs in <head> before the first paint, so a saved theme never flashes. */
-export const THEME_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
 
 export const isSoundOn = (): boolean => readStorage('local', SOUND_KEY) === 'on';
 

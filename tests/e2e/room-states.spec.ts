@@ -1,0 +1,155 @@
+import { expect, test, type WebSocketRoute } from '@playwright/test';
+import { chooseSettings, createRoom, joinRoom, typeAnswer, waitForQuestion } from './helpers';
+
+test('an unknown code says so and offers a way on', async ({ page }) => {
+  await page.goto('/room/BCDFG');
+  await expect(page.getByRole('heading', { name: 'No such room' })).toBeVisible();
+  await page.getByLabel('Have a room code?').fill('nope');
+  await page.getByRole('button', { name: 'Join room' }).click();
+  await expect(page.getByText('Codes are 5 letters and digits')).toBeVisible();
+  await page.getByRole('link', { name: 'Create a new room' }).click();
+  await expect(page.getByRole('button', { name: 'Create room' })).toBeVisible();
+});
+
+test('a code typed in lower case on the start page finds the room', async ({ context, page }) => {
+  const code = (await createRoom(page)).slice(-5);
+  const player = await context.newPage();
+  await player.goto('/');
+  await player.getByLabel('Have a room code?').fill(code.toLowerCase());
+  await player.keyboard.press('Enter');
+  await expect(player.getByRole('heading', { name: `Join room ${code}` })).toBeVisible();
+});
+
+test('a late joiner is told the game is running and plays the next question', async ({ context, page: host }) => {
+  const url = await createRoom(host);
+  const ana = await context.newPage();
+  await joinRoom(ana, url, 'Ana');
+  await chooseSettings(host, 'Philippines', 5, 30);
+  await host.getByRole('button', { name: 'Start game' }).click();
+  const answer = await waitForQuestion(ana, 1);
+
+  const late = await context.newPage();
+  await late.goto(url);
+  await expect(late.getByRole('heading', { name: 'This game has already started' })).toBeVisible();
+  await expect(late.getByText('They are on question 1 of 5.')).toBeVisible();
+  await late.getByLabel('Your nickname').fill('Late');
+  await late.getByRole('button', { name: 'Join game' }).click();
+  await expect(late.getByText('you play from the next one')).toBeVisible();
+  await expect(late.getByLabel('Your answer')).toHaveCount(0);
+
+  await typeAnswer(ana, answer);
+  await host.getByRole('button', { name: 'Show leaderboard' }).click();
+  await host.getByRole('button', { name: 'Next question' }).click();
+  await typeAnswer(late, await waitForQuestion(late, 2));
+});
+
+test('a dropped connection shows a notice, keeps the draft and recovers', async ({ context, page: host }) => {
+  const url = await createRoom(host);
+  const ana = await context.newPage();
+  const ben = await context.newPage();
+  let blocked = false;
+  let live: WebSocketRoute | undefined;
+  await ana.routeWebSocket(/socket\.io/, (route) => {
+    if (blocked) return void route.close();
+    live = route;
+    route.connectToServer();
+  });
+  await joinRoom(ana, url, 'Ana');
+  await joinRoom(ben, url, 'Ben');
+  await chooseSettings(host, 'Tech & Programming', 5, 30);
+  await host.getByRole('button', { name: 'Start game' }).click();
+  await waitForQuestion(ana, 1);
+  await ana.keyboard.type('half an ans');
+
+  blocked = true;
+  await live!.close();
+  await expect(ana.getByText('Connection lost. Reconnecting.')).toBeVisible();
+  await expect(host.getByText('Ana (offline)')).toBeVisible();
+  await expect(ana.getByRole('button', { name: 'Lock in' })).toBeDisabled();
+
+  blocked = false;
+  await expect(ana.getByText('Connection lost. Reconnecting.')).toBeHidden({ timeout: 15_000 });
+  await expect(ana.getByLabel('Your answer')).toHaveValue('half an ans');
+  await ana.getByLabel('Your answer').press('Enter');
+  await expect(ana.getByText('half an ans', { exact: true })).toBeVisible();
+  await expect(host.getByText('1 of 2 answered')).toBeVisible();
+});
+
+test('a second window can continue as the same player', async ({ context, page: host }) => {
+  const url = await createRoom(host);
+  const ana = await context.newPage();
+  await joinRoom(ana, url, 'Ana');
+  const second = await context.newPage();
+  await second.goto(url);
+  await second.getByRole('button', { name: 'Continue as the player in my other window' }).click();
+  await expect(second.getByRole('heading', { name: 'You are in, Ana' })).toBeVisible();
+  await expect(host.getByRole('heading', { name: 'In the room: 1' })).toBeVisible();
+});
+
+test('the host can play, pause, skip and end early', async ({ page: host }) => {
+  await createRoom(host);
+  await host.getByLabel('Want to play too?').fill('Hana');
+  await host.getByRole('button', { name: 'Play too' }).click();
+  await expect(host.getByText('You are playing as Hana.')).toBeVisible();
+  await host.getByRole('button', { name: 'Start game' }).click();
+  await waitForQuestion(host, 1, 10);
+
+  await host.getByRole('button', { name: 'Pause' }).click();
+  await expect(host.getByText('Paused. The question is hidden until the host resumes.')).toBeVisible();
+  const frozen = await host.getByRole('timer').innerText();
+  await host.waitForTimeout(1_500);
+  await expect(host.getByRole('timer')).toHaveText(frozen);
+  await host.getByRole('button', { name: 'Resume' }).click();
+  await waitForQuestion(host, 1, 10);
+
+  await host.getByRole('button', { name: 'Skip question' }).click();
+  await expect(host.getByText('The host skipped this one. No points for anyone.')).toBeVisible();
+  await host.getByRole('button', { name: 'End game' }).click();
+  await host.getByRole('dialog').getByRole('button', { name: 'End game' }).click();
+  await expect(host.getByRole('heading', { name: 'Game over' })).toBeVisible();
+  await expect(host.getByText('No question was finished, so there are no scores.')).toBeVisible();
+});
+
+test('a pasted CSV pack is checked, previewed and played', async ({ context, page: host }) => {
+  const url = await createRoom(host);
+  const ana = await context.newPage();
+  await joinRoom(ana, url, 'Ana');
+
+  await host.getByRole('button', { name: 'Use your own questions' }).click();
+  const dialog = host.getByRole('dialog');
+  const rows = Array.from({ length: 5 }, (_, i) => `Office question ${i + 1}?,ZZ secret,"Because, well."`);
+  await dialog.getByLabel('Or paste it here').fill(['question,answers', ...rows].join('\n'));
+  await expect(dialog.getByText('The header row is missing: explanation.')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Use this pack' })).toBeDisabled();
+
+  await dialog.getByLabel('Pack name').fill('Office trivia');
+  await dialog.getByLabel('Or paste it here').fill(['question,answers,explanation', ...rows].join('\n'));
+  await expect(dialog.getByText('5 questions ready')).toBeVisible();
+  await expect(dialog.getByText('Accepts ZZ secret')).toHaveCount(0);
+  await dialog.getByLabel('Show answers').check();
+  await expect(dialog.getByText('Accepts ZZ secret')).toHaveCount(5);
+  await dialog.getByRole('button', { name: 'Use this pack' }).click();
+  await expect(dialog).toBeHidden();
+
+  await expect(host.getByRole('radio', { name: /Office trivia/ })).toBeChecked();
+  await expect(host.getByRole('radio', { name: '10', exact: true }).first()).toBeDisabled();
+  await expect(ana.getByText('Office trivia')).toBeVisible();
+  await host.getByRole('button', { name: 'Start game' }).click();
+  await expect(ana.getByRole('heading', { name: /^Office question \d\?$/ })).toBeVisible();
+  await typeAnswer(ana, 'zz secret');
+  await expect(ana.getByText(/^Correct! You get/)).toBeVisible();
+});
+
+test('sound starts muted, and the theme choice survives a reload without a flash', async ({ page }) => {
+  await page.goto('/');
+  const sound = page.getByRole('button', { name: 'Sound effects' });
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  await sound.click();
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await page.reload({ waitUntil: 'commit' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible();
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+});
