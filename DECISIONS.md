@@ -94,18 +94,43 @@ Choices made where the brief was open, contradictory or silent.
 
 ## Progress
 
-- **Progress lives in the browser**, because there are no accounts. Players can
-  edit it, so it is only shown to themselves and never affects a game.
-- **XP is derived, like scores.** Only finished games are stored, so an answer
-  overruled on the results screen also corrects XP and achievements.
+- **Progress lives on the server**, so it can be compared. The server works out
+  each result from the answers it judged itself; nothing a browser sends counts.
+- **A player is a name and a key**, not an account. The first join under a free
+  name makes the player, and the browser keeps the key. The name is then taken
+  on the whole server, compared the way room nicknames are ("ANA" is "Ana"). A
+  new name, even from a browser that has a player, makes a second player:
+  there is no renaming.
+- **The key is the recovery code.** It works on any number of devices at once,
+  rather than once, so a lost phone does not lock anyone out. It is stored only
+  as a hash. Whoever has it can play as that player, so it is hidden until asked
+  for.
+- **Unplayed players expire.** A name nobody finished a game with is freed after
+  a week, so trying the app does not squat on names.
+- **Windows of one browser are still separate players.** The browser keeps one
+  key per name, and joins with the key that matches the typed name.
+- **XP is derived, like scores.** Each finished game is saved, and saved again
+  after an overrule, so XP, achievements and the leaderboard follow it. A game
+  keeps the date and season of when it first finished.
 - **A place pays only if somebody finished below it**, so playing alone earns XP
   for answers but never counts as a win.
 - **Only finished games count.** Leaving before the results screen earns nothing,
   and neither does watching without answering.
-- **Windows of one browser share one progress**, although they are separate
-  players. Each window's game is added to it.
 - **No standing at the last reveal.** Your place is shown during questions only,
   so the podium stays a surprise.
+
+## Leaderboard
+
+- **Monthly seasons.** The board ranks XP from games finished this month, so a
+  newcomer can reach the top and there is a fresh race every month. Levels and
+  achievements count every game ever. Past seasons stay viewable.
+- **Ties** are broken by wins. Equal XP and wins share a place.
+- **One board for the whole server**, since a deployment belongs to one team.
+- **Months follow the server's `TZ`**, so the season changes at midnight where
+  the players are, when it is set.
+- **The board lists 100 places.** Your own players are added below it when they
+  are further down.
+- **Deleting a player** removes their games and their place, everywhere.
 
 ## Look
 

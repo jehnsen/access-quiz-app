@@ -3,7 +3,8 @@
 A live quiz for office teams. The host shares a link, everyone types their
 answer, and nobody sees anyone else's until time is up. Small typos are
 forgiven, fast answers score more, and there are no accounts. Players earn XP,
-levels and achievements, and get the questions they missed back to learn from.
+levels and achievements, race for the top of a monthly leaderboard, and get the
+questions they missed back to learn from.
 
 > **Run exactly one instance.** Rooms live in the memory of a single Node
 > process. Two instances would split players of the same room, and a restart
@@ -61,10 +62,26 @@ data/packs/         Question packs, validated when the server starts.
 level costs, the tiers, and the achievements. To add an achievement, add a rule
 to `RULES` there and an icon in `components/progress/achievement-list.tsx`.
 
-When a game ends, the server sends each player a recap of their own answers. The
-browser saves the result in `localStorage`, and the start page and `/progress`
-work everything out from that list. It never leaves the browser: clearing site
-data, or playing on another device, starts from zero.
+### Players and the leaderboard
+
+There are no accounts. The first time someone joins under a name, the server
+makes a player with a key, and the browser keeps it. The name then belongs to
+that player on the whole server: anyone else typing it is refused. The key is
+also the recovery code shown on `/progress`; typing it on another device brings
+the player there. Players who never finish a game are removed after a week,
+which frees their name.
+
+When a game ends, the server saves each player's result in a SQLite file
+(`server/profile-store.ts`, Node's built-in `node:sqlite`). An overrule on the
+results screen corrects the saved game. `/leaderboard` ranks the XP earned in
+games finished this month (`lib/game/seasons.ts`), with the top 3 on a podium.
+The board starts again on the 1st, at midnight in the server's `TZ`; levels and
+achievements keep counting every game.
+
+The database is at `DATABASE_PATH` (`storage/quizgc.db` by default). Keep it on
+a disk that survives deploys, and back it up: it is the only copy. Progress
+saved in browsers by earlier versions is not imported, because it could be
+edited.
 
 ## Question packs
 
@@ -111,12 +128,16 @@ With Docker, from a copy of this repository on the server:
 ```bash
 docker build -t quizgc .
 docker run -d --name quizgc --restart unless-stopped \
-  -p 127.0.0.1:3000:3000 quizgc
+  -p 127.0.0.1:3000:3000 -v quizgc-data:/app/storage -e TZ=Asia/Manila quizgc
 curl http://127.0.0.1:3000/health
 ```
 
-Binding to `127.0.0.1` keeps the app reachable only through Nginx. To change a
-limit, add for example `-e MAX_ROOMS=100`.
+Binding to `127.0.0.1` keeps the app reachable only through Nginx. The
+`quizgc-data` volume holds the players and their results, so they survive
+updates. `TZ` sets when monthly seasons change; use your players' time zone. To
+change a limit, add for example `-e MAX_ROOMS=100`.
+
+On Render, `render.yaml` adds a 1 GB disk at `/app/storage` and sets `TZ`.
 
 Without Docker, run `npm ci && npm run build`, then keep `npm start` alive with
 systemd or a similar process manager. Set `HOST=127.0.0.1`.
@@ -173,10 +194,11 @@ clipboard on secure pages. On plain HTTP the copy buttons use an older method.
 
 ```bash
 docker build -t quizgc . && docker rm -f quizgc
-docker run -d --name quizgc --restart unless-stopped -p 127.0.0.1:3000:3000 quizgc
+docker run -d --name quizgc --restart unless-stopped \
+  -p 127.0.0.1:3000:3000 -v quizgc-data:/app/storage -e TZ=Asia/Manila quizgc
 ```
 
-This ends games in progress. Check `rooms` and `connections` in `/health` first.
+Use the same volume every time, or the players are gone. This ends games in progress. Check `rooms` and `connections` in `/health` first.
 
 ## Pages on Vercel, game server elsewhere
 
@@ -204,6 +226,8 @@ Until all of this is done, keep to one instance:
 3. Turn on sticky sessions in Nginx, which Socket.IO polling requires.
 4. Move the phase and host timers in `server/game-service.ts` somewhere shared.
    Today they are `setTimeout` calls in the process that last changed the room.
+5. Move players and results (`server/profile-store.ts`) from the SQLite file to
+   a shared database such as Postgres. The queries are plain SQL.
 
 ## More
 

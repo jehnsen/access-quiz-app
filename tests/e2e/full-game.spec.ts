@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { chooseSettings, createRoom, joinRoom, typeAnswer, waitForQuestion } from './helpers';
+import { chooseSettings, createRoom, joinRoom, nameFor, typeAnswer, waitForQuestion } from './helpers';
 
 /**
  * Four windows of one browser profile, as somebody trying the app would open
@@ -9,6 +9,7 @@ test('one host and three players finish a game, with refreshes on the way', asyn
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const host = await context.newPage();
   const [ana, ben, cy] = [await context.newPage(), await context.newPage(), await context.newPage()];
+  const [ANA, BEN, CY] = [nameFor('Ana'), nameFor('Ben'), nameFor('Cy')];
 
   await test.step('lobby', async () => {
     const url = await createRoom(host);
@@ -17,13 +18,13 @@ test('one host and three players finish a game, with refreshes on the way', asyn
     expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(url);
 
     await expect(host.getByRole('button', { name: 'Start game' })).toBeDisabled();
-    await joinRoom(ana, url, 'Ana');
-    await joinRoom(ben, url, 'Ben');
+    await joinRoom(ana, url, ANA);
+    await joinRoom(ben, url, BEN);
     await cy.goto(url);
-    await cy.getByLabel('Your nickname').fill('ana');
+    await cy.getByLabel('Your nickname').fill(ANA.toLowerCase());
     await cy.getByRole('button', { name: 'Join game' }).click();
     await expect(cy.getByText('Someone in this room already uses that nickname.')).toBeVisible();
-    await joinRoom(cy, url, 'Cy');
+    await joinRoom(cy, url, CY);
 
     await expect(host.getByRole('heading', { name: 'In the room: 3' })).toBeVisible();
     await chooseSettings(host, 'Science & Math', 5, 20);
@@ -47,11 +48,11 @@ test('one host and three players finish a game, with refreshes on the way', asyn
 
   await test.step('the host overrules an answer and the score follows', async () => {
     await expect(ana.getByRole('button', { name: /Mark/ })).toHaveCount(0);
-    await host.getByRole('button', { name: /Mark correct: Ben/ }).click();
+    await host.getByRole('button', { name: `Mark correct: ${BEN}, my secret wrong guess` }).click();
     await expect(ben.getByText(/^Correct! You get/)).toBeVisible();
     await expect(ben.getByText('Changed by the host')).toBeVisible();
     await host.getByRole('button', { name: 'Show leaderboard' }).click();
-    await expect(ben.getByRole('listitem').filter({ hasText: 'Ben (you)' })).toContainText('1 correct');
+    await expect(ben.getByRole('listitem').filter({ hasText: `${BEN} (you)` })).toContainText('1 correct');
     await host.getByRole('button', { name: 'Next question' }).click();
   });
 
@@ -90,18 +91,18 @@ test('one host and three players finish a game, with refreshes on the way', asyn
 
   await test.step('results', async () => {
     for (const page of [host, ana, ben, cy]) {
-      await expect(page.getByRole('heading', { name: 'Ana wins!' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: `${ANA} wins!` })).toBeVisible();
     }
     const awards = cy.getByRole('region', { name: 'Awards' });
     await expect(awards.getByRole('heading', { name: 'Fastest finger' })).toBeVisible();
     // Ben and Cy typed their wrong answers at the same time, so either may win it.
-    await expect(awards.getByRole('listitem').filter({ hasText: 'Confidently wrong' })).toContainText(/Ben|Cy/);
+    await expect(awards.getByRole('listitem').filter({ hasText: 'Confidently wrong' })).toContainText(new RegExp(`${BEN}|${CY}`));
     await cy.getByRole('button', { name: 'Copy results' }).click();
     await expect(cy.getByText('Copied. Paste it into Teams.')).toBeVisible();
     // Windows puts \r\n on the clipboard.
     const copied = (await cy.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n');
-    expect(copied).toMatch(/^QuizGC results: Science & Math \(5 questions\)\n\n1\. Ana - [\d,]+ pts \(5\/5 correct\)\n/);
-    expect(copied).toMatch(/\n2\. Cy - [\d,]+ pts \(2\/5 correct\)\n3\. Ben - [\d,]+ pts \(1\/5 correct\)\n/);
+    expect(copied).toMatch(new RegExp(`^QuizGC results: Science & Math \\(5 questions\\)\n\n1\\. ${ANA} - [\\d,]+ pts \\(5/5 correct\\)\n`));
+    expect(copied).toMatch(new RegExp(`\n2\\. ${CY} - [\\d,]+ pts \\(2/5 correct\\)\n3\\. ${BEN} - [\\d,]+ pts \\(1/5 correct\\)\n`));
     expect(copied).toContain('\nAwards\nFastest finger: ');
   });
 
@@ -118,21 +119,38 @@ test('one host and three players finish a game, with refreshes on the way', asyn
     // A refresh must not count the same game again.
     await ana.reload();
     await expect(report).toContainText(earned);
-    // The three windows share one browser, so they add to one history.
+    await expect(ana.getByText(/^You are 1st on this month's leaderboard/)).toBeVisible();
+
+    // The three windows share one browser, which keeps a player for each of them.
     const progress = await context.newPage();
     await progress.goto('/progress');
-    await expect(progress.getByRole('row')).toHaveCount(1 + 3);
+    const players = progress.getByRole('navigation', { name: 'Players on this browser' });
+    await expect(players.getByRole('button')).toHaveCount(3);
+    await players.getByRole('button', { name: ANA }).click();
+    await expect(progress.getByRole('heading', { name: `${ANA}'s progress` })).toBeVisible();
+    await expect(progress.getByRole('row')).toHaveCount(1 + 1);
     await expect(progress.getByRole('listitem').filter({ hasText: 'Flawless' })).toContainText('Unlocked');
-    await progress.getByRole('button', { name: 'Delete it' }).click();
-    await progress.getByRole('button', { name: 'Delete progress' }).click();
-    await expect(progress.getByText('0 of 8 unlocked')).toBeVisible();
+    await expect(progress.getByText(/: 1st with [\d,]+ XP/)).toBeVisible();
+
+    // Other tests' players share the board, but none can match five right answers and a win.
+    const board = await context.newPage();
+    await board.goto('/leaderboard');
+    const podium = board.getByRole('list', { name: /^Top 3 of / });
+    await expect(podium.getByRole('listitem').first()).toContainText(ANA);
+    await expect(podium.getByRole('listitem').first()).toContainText('You');
+    await board.close();
+
+    await progress.getByRole('button', { name: `Delete ${ANA}` }).click();
+    await progress.getByRole('dialog').getByRole('button', { name: 'Delete player' }).click();
+    await expect(players.getByRole('button')).toHaveCount(2);
+    await expect(players.getByRole('button', { name: ANA })).toHaveCount(0);
     await progress.close();
   });
 
   await test.step('play again keeps the room and resets the scores', async () => {
     await expect(ana.getByRole('button', { name: 'Play again' })).toHaveCount(0);
     await host.getByRole('button', { name: 'Play again' }).click();
-    await expect(ana.getByRole('heading', { name: 'You are in, Ana' })).toBeVisible();
+    await expect(ana.getByRole('heading', { name: `You are in, ${ANA}` })).toBeVisible();
     await host.getByRole('button', { name: 'Start game' }).click();
     await waitForQuestion(ana, 1);
   });

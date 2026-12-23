@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { chooseSettings, createRoom, joinRoom, typeAnswer, waitForQuestion } from './helpers';
+import { chooseSettings, createRoom, joinRoom, nameFor, typeAnswer, waitForQuestion } from './helpers';
 
 async function check(page: Page, screen: string): Promise<void> {
   const { violations } = await new AxeBuilder({ page })
@@ -38,7 +38,8 @@ for (const theme of ['light', 'dark'] as const) {
     await ana.goto(url);
     await expect(ana.getByLabel('Your nickname')).toBeVisible();
     await check(ana, 'phone join');
-    await joinRoom(ana, url, 'WWWWWWWWWWWWWWWWWWWW');
+    // The longest name allowed, in the widest letters, and its own for each theme.
+    await joinRoom(ana, url, 'W'.repeat(18) + (theme === 'light' ? 'MM' : 'MW'));
     await chooseSettings(host, 'Science & Math', 5, 30);
     await both('lobby');
     await host.getByRole('button', { name: 'Use your own questions' }).click();
@@ -78,6 +79,10 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(ana.getByRole('heading', { name: 'Latest games' })).toBeVisible();
     await expect(host.getByRole('link', { name: 'Play a game' })).toBeVisible();
     await both('progress');
+    await Promise.all([host.goto('/leaderboard'), ana.goto('/leaderboard')]);
+    await expect(ana.getByRole('heading', { name: /^Top 3 of / })).toBeVisible();
+    await expect(ana.getByText(/ is \d+(st|nd|rd|th) with \d+ XP\./)).toBeVisible();
+    await both('season leaderboard');
     await Promise.all([wide.close(), phone.close()]);
   });
 }
@@ -85,7 +90,8 @@ for (const theme of ['light', 'dark'] as const) {
 test('round changes are announced, and the game can be played with the keyboard alone', async ({ context, page: host }) => {
   const url = await createRoom(host);
   const ana = await context.newPage();
-  await joinRoom(ana, url, 'Ana');
+  const ANA = nameFor('Ana');
+  await joinRoom(ana, url, ANA);
   const announcer = ana.getByTestId('announcer');
 
   const start = host.getByRole('button', { name: 'Start game' });
@@ -111,5 +117,5 @@ test('round changes are announced, and the game can be played with the keyboard 
   await expect(host.getByRole('dialog')).toBeHidden();
   await host.getByRole('button', { name: 'Show leaderboard' }).focus();
   await host.keyboard.press('Enter');
-  await expect(announcer).toHaveText(/^Leaderboard\. Ana leads with \d+ points\. You are in place 1/);
+  await expect(announcer).toHaveText(new RegExp(`^Leaderboard\\. ${ANA} leads with \\d+ points\\. You are in place 1`));
 });

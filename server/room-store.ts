@@ -12,6 +12,8 @@ export interface Participant {
   connectedSince: number | null;
   /** First round this player takes part in. */
   activeFromRound: number;
+  /** The saved player whose progress this game counts towards. */
+  profileId: string | null;
 }
 
 /** Plain JSON data only, so any store can serialize it. */

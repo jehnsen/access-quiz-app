@@ -1,5 +1,6 @@
 import type { Credentials, Reply, RoomPreview, RoomSnapshot } from '@/types/events';
 import type { ClientPayload } from '@/types/payloads';
+import { profileKeyFor, rememberProfile } from './profiles';
 import { clearSession, loadSession, saveSession } from './session';
 import { getSocket, send } from './socket';
 
@@ -74,7 +75,8 @@ export class RoomConnection {
   // --- Intents -------------------------------------------------------------
 
   async join(nickname: string): Promise<Reply<Credentials>> {
-    const reply = await send('room:join', { code: this.code, nickname });
+    const profileKey = profileKeyFor(nickname);
+    const reply = await send('room:join', { code: this.code, nickname, ...(profileKey && { profileKey }) });
     if (reply.ok) this.remember(reply.data);
     else if (reply.error === 'ROOM_NOT_FOUND') this.update({ view: { name: 'notFound' } });
     return reply;
@@ -109,6 +111,14 @@ export class RoomConnection {
     return send(event, { ...payload, hostToken: this.hostToken ?? 'none' } as unknown as ClientPayload<E>);
   }
 
+  /** The host joins the game under a name, as their saved player. */
+  async hostPlays(nickname: string) {
+    const profileKey = profileKeyFor(nickname);
+    const reply = await this.host('host:play', { plays: true, nickname, ...(profileKey && { profileKey }) });
+    if (reply.ok && reply.data) rememberProfile(reply.data);
+    return reply;
+  }
+
   dismissPromotion(): void {
     this.update({ promoted: false });
   }
@@ -136,7 +146,7 @@ export class RoomConnection {
 
   private readonly onHostGranted = ({ hostToken }: { hostToken: string }): void => {
     const session = loadSession(this.code);
-    if (session) this.remember({ code: this.code, sessionToken: session.sessionToken, hostToken });
+    if (session) this.remember({ code: this.code, sessionToken: session.sessionToken, hostToken, profile: null });
     this.update({ promoted: true });
   };
 
@@ -182,6 +192,7 @@ export class RoomConnection {
   private remember(credentials: Credentials): void {
     this.hostToken = credentials.hostToken;
     saveSession(credentials);
+    if (credentials.profile) rememberProfile(credentials.profile);
   }
 
   private update(change: Partial<RoomConnectionState>): void {

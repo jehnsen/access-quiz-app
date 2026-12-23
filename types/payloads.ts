@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { MAX_PACK_CHARACTERS } from '../lib/game/packs';
 import { MAX_ANSWER_LENGTH, QUESTION_COUNTS, SECONDS_PER_QUESTION } from '../lib/game/settings';
 import { isRoomCode, normalizeRoomCode, ROOM_CODE_MAX_LENGTH } from '../lib/game/room-code';
+import { SEASON_PATTERN } from '../lib/game/seasons';
 
 /**
  * One schema per client intent. The server parses every payload with these, and
@@ -12,12 +13,15 @@ const code = z.string().max(ROOM_CODE_MAX_LENGTH).transform(normalizeRoomCode).r
 const token = z.string().min(1).max(100);
 const nickname = z.string().max(200);
 const roundIndex = z.number().int().min(0).max(1_000);
+/** A player's key. Checked against the database, so only its size matters here. */
+const profileKey = z.string().min(1).max(60);
 
 export const payloadSchemas = {
   /** `code` is the name the host chose. Without one the room gets a random code. */
   'room:create': z.object({ code: code.optional() }),
   'room:peek': z.object({ code }),
-  'room:join': z.object({ code, nickname }),
+  /** `profileKey`: the key this browser holds for that name, if any. */
+  'room:join': z.object({ code, nickname, profileKey: profileKey.optional() }),
   'room:leave': z.object({}),
   'session:resume': z.object({
     code,
@@ -32,7 +36,7 @@ export const payloadSchemas = {
     secondsPerQuestion: z.literal(SECONDS_PER_QUESTION),
   }),
   'host:play': z.discriminatedUnion('plays', [
-    z.object({ hostToken: token, plays: z.literal(true), nickname }),
+    z.object({ hostToken: token, plays: z.literal(true), nickname, profileKey: profileKey.optional() }),
     z.object({ hostToken: token, plays: z.literal(false) }),
   ]),
   'host:pack': z.object({
@@ -50,6 +54,16 @@ export const payloadSchemas = {
     roundIndex,
     playerId: z.string().min(1).max(100),
     correct: z.boolean(),
+  }),
+  'profile:get': z.object({ key: profileKey }),
+  /** A recovery code typed on another device. */
+  'profile:recover': z.object({ code: profileKey }),
+  'profile:delete': z.object({ key: profileKey }),
+  'leaderboard:get': z.object({
+    /** The current season when left out. */
+    season: z.string().regex(SEASON_PATTERN).optional(),
+    /** Keys this browser holds, to mark its players on the board. */
+    keys: z.array(profileKey).max(20).default([]),
   }),
   'answer:submit': z.object({
     roundIndex,

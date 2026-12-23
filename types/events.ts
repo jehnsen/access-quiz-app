@@ -1,6 +1,7 @@
 import type { PackError } from '../lib/game/packs';
 import type { NamedAward } from '../lib/game/results';
-import type { RecapEntry } from '../lib/game/progress';
+import type { RecapEntry, SavedGame } from '../lib/game/progress';
+import type { SeasonEntry } from '../lib/game/seasons';
 import type { Standing } from '../lib/game/scoring';
 import type { QuestionCount, SecondsPerQuestion } from '../lib/game/settings';
 import type { Difficulty, Phase, QuestionType } from '../lib/game/types';
@@ -135,11 +136,45 @@ export interface RoundProgress {
   answeredIds: string[];
 }
 
+/** The player a browser plays as. `key` is set only when the profile was just made, for the browser to keep. */
+export interface ProfileGrant {
+  name: string;
+  key: string | null;
+}
+
 export interface Credentials {
   code: string;
   sessionToken: string;
   /** Present only for the host. */
   hostToken: string | null;
+  /** Set when joining under a name. */
+  profile: ProfileGrant | null;
+}
+
+export interface ProfileView {
+  name: string;
+  /** Every finished game, oldest first. */
+  games: SavedGame[];
+  season: { season: string; rank: number | null; xp: number };
+}
+
+export interface LeaderboardEntry extends Omit<SeasonEntry, 'profileId'> {
+  /** One of the players this browser holds a key for. */
+  you: boolean;
+}
+
+export interface LeaderboardView {
+  season: string;
+  /** False for a season that is over. */
+  current: boolean;
+  /** Time left in the season, by the server's clock. Zero once it is over. */
+  endsInMs: number;
+  /** Seasons with games, newest first, always including the current one. */
+  seasons: string[];
+  /** The best 100. */
+  entries: LeaderboardEntry[];
+  /** Players of this browser who are on the board but not in the top 100. */
+  yours: LeaderboardEntry[];
 }
 
 export interface Failure {
@@ -158,10 +193,14 @@ interface ReplyData {
   'room:leave': null;
   'session:resume': Credentials;
   'host:settings': null;
-  'host:play': null;
+  'host:play': ProfileGrant | null;
   'host:pack': PackSummary;
   'host:control': null;
   'host:overrule': null;
+  'profile:get': ProfileView;
+  'profile:recover': { name: string; key: string };
+  'profile:delete': null;
+  'leaderboard:get': LeaderboardView;
   'answer:submit': { responseMs: number };
 }
 

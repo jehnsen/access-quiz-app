@@ -1,7 +1,7 @@
 import { isNearMiss } from '../lib/game/answer-check';
 import { computeAwards } from '../lib/game/awards';
 import { currentRoundIndex } from '../lib/game/machine';
-import type { RecapEntry } from '../lib/game/progress';
+import { resultFromRecap, type GameResult, type RecapEntry } from '../lib/game/progress';
 import { computeStandings, roundScore, type ScoredPlayer } from '../lib/game/scoring';
 import type { QuestionPack, Round } from '../lib/game/types';
 import type {
@@ -86,6 +86,32 @@ function recapFor(room: Room, participant: Participant): RecapEntry[] {
         }
       : null;
     return [{ roundIndex, category, difficulty, question, correctAnswer: answers[0]!, explanation, answer }];
+  });
+}
+
+/**
+ * What a finished game is worth to each saved player in it. Players who never
+ * answered, and those without a profile, get nothing.
+ */
+export function finishedResults(
+  room: Room,
+  packs: readonly QuestionPack[],
+): { profileId: string; result: GameResult }[] {
+  if (room.game.phase !== 'finished') return [];
+  const standings = standingViews(room);
+  const pack = [...packs, ...(room.customPack ? [room.customPack] : [])].find(({ id }) => id === room.packId);
+  return room.participants.flatMap((participant) => {
+    const standing = standings.find(({ playerId }) => playerId === participant.id);
+    if (!participant.profileId || !standing) return [];
+    const facts = {
+      id: `${room.gameId}:${participant.profileId}`,
+      packName: pack?.name ?? 'Quiz',
+      players: standings.length,
+      rank: standing.rank,
+      score: standing.score,
+    };
+    const result = resultFromRecap(facts, recapFor(room, participant));
+    return result ? [{ profileId: participant.profileId, result }] : [];
   });
 }
 

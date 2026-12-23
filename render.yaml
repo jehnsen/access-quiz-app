@@ -16,8 +16,17 @@ services:
     numInstances: 1
     # Every deploy restarts the server and ends games in progress, so deploy by hand when nobody is playing.
     autoDeployTrigger: 'off'
+    # Players and their results live in a SQLite file on this disk, so they survive deploys.
+    # A service with a disk cannot run more than one instance, which this app needs anyway.
+    disk:
+      name: quizgc-data
+      mountPath: /app/storage
+      sizeGB: 1
     # Render sets PORT (10000) and the server listens on 0.0.0.0 by default, so neither needs setting here.
     envVars:
+      # Monthly seasons start at midnight in this time zone.
+      - key: TZ
+        value: UTC
       - key: MAX_ROOMS
         value: '500'
       - key: MAX_PLAYERS_PER_ROOM

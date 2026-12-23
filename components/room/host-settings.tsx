@@ -43,7 +43,7 @@ export function HostSettings({ connection, snapshot }: HostSettingsProps) {
   const playToo = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nickname = String(new FormData(event.currentTarget).get('nickname'));
-    const reply = await connection.host('host:play', { plays: true, nickname });
+    const reply = await connection.hostPlays(nickname);
     setNameError(reply.ok ? null : reply.message);
   };
 

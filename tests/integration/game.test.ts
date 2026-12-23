@@ -222,7 +222,10 @@ describe('leaving', () => {
     expect(await ana.send('session:resume', { code, sessionToken, takeOver: true })).toMatchObject({
       error: 'SESSION_UNKNOWN',
     });
-    expect((await ana.send('room:join', { code, nickname: 'Ana' })).ok).toBe(true);
+    // Her name stays hers: a stranger cannot take it, and her own key can.
+    expect(await server.connect().send('room:join', { code, nickname: 'ana' })).toMatchObject({ error: 'NAME_RESERVED' });
+    const profileKey = ana.credentials!.profile!.key!;
+    expect((await ana.send('room:join', { code, nickname: 'Ana', profileKey })).ok).toBe(true);
   });
 
   it('does not hold up a round, keeps the score, and lets the player return', async () => {

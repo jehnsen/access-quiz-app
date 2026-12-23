@@ -19,6 +19,8 @@ const configSchema = z.object({
   MAX_ROOMS: z.coerce.number().int().min(1).default(500),
   MAX_PLAYERS_PER_ROOM: z.coerce.number().int().min(1).max(200).default(50),
   ALLOWED_ORIGINS: originList.default([]),
+  /** Where players and their results are kept. `:memory:` forgets them on every restart. */
+  DATABASE_PATH: z.string().min(1).default('storage/quizgc.db'),
 });
 
 export type Config = z.output<typeof configSchema>;

@@ -2,10 +2,9 @@
 
 import { useState } from 'react';
 import { copyText } from '@/components/client/copy';
-import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Podium } from '@/components/ui/podium';
 import { formatResults } from '@/lib/game/results';
-import type { StandingView } from '@/types/events';
 import { Awards } from './awards';
 import { LeaveRoom } from './leave-room';
 import { MatchReport } from './match-report';
@@ -13,37 +12,6 @@ import { ReviewAnswers } from './review-answers';
 import type { ScreenProps } from './room';
 import { StandingsList } from './standings-list';
 import { StudyList } from './study-list';
-
-/** Second place stands left of first, third stands right, as on a real podium. */
-const STEPS = [
-  { order: 'order-2', height: 'h-36 sm:h-56', color: 'gold', delay: 500 },
-  { order: 'order-1', height: 'h-24 sm:h-40', color: 'bg-silver text-on-marigold', delay: 250 },
-  { order: 'order-3', height: 'h-16 sm:h-28', color: 'bg-bronze text-on-marigold', delay: 0 },
-] as const;
-
-function Podium({ standings }: { standings: StandingView[] }) {
-  return (
-    <ol className="mx-auto mt-8 flex max-w-3xl items-end gap-2 sm:gap-4" aria-label="Podium">
-      {standings.slice(0, 3).map(({ playerId, nickname, rank, score }, i) => {
-        const step = STEPS[i]!;
-        return (
-          <li key={playerId} className={`min-w-0 flex-1 text-center ${step.order}`}>
-            <Avatar name={nickname} className="mx-auto mb-2 size-11 text-2xl sm:size-16 sm:text-4xl" />
-            <p className="font-extrabold sm:text-2xl">{nickname}</p>
-            <p className="mb-2 tabular-nums text-stage-muted sm:text-xl">{score.toLocaleString('en-US')}</p>
-            <div
-              className={`grid origin-bottom animate-rise place-items-center font-display text-4xl sm:text-6xl ${step.height} ${step.color}`}
-              style={{ animationDelay: `${step.delay}ms` }}
-            >
-              <span className="sr-only">Place </span>
-              {rank}
-            </div>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
 
 export function FinalScreen({ connection, snapshot }: ScreenProps) {
   const { standings, awards, you, review, recap, countedRounds, settings, packs, hostName } = snapshot;
@@ -65,7 +33,14 @@ export function FinalScreen({ connection, snapshot }: ScreenProps) {
       <section className="stage overflow-hidden cut-12 px-4 pt-7 sm:cut-28 sm:px-8 sm:pt-10">
         <h1 className="text-center font-display text-[clamp(2.25rem,8vw,5.5rem)] leading-tight text-marigold">{title}</h1>
         {winners.length > 0 ? (
-          <Podium standings={standings} />
+          <Podium
+            places={standings.map(({ playerId, nickname, rank, score }) => ({
+              id: playerId,
+              name: nickname,
+              rank,
+              detail: score.toLocaleString('en-US'),
+            }))}
+          />
         ) : (
           <p className="pt-3 pb-8 text-center text-xl text-stage-muted">
             {countedRounds === 0 ? 'No question was finished, so there are no scores.' : 'Nobody scored this time.'}

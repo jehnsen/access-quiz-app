@@ -11,6 +11,7 @@ describe('readConfig', () => {
       MAX_ROOMS: 500,
       MAX_PLAYERS_PER_ROOM: 50,
       ALLOWED_ORIGINS: [],
+      DATABASE_PATH: 'storage/quizgc.db',
     });
   });
 

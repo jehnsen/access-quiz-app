@@ -4,6 +4,7 @@ import type { QuestionPack } from '../lib/game/types';
 import type { ClientToServerEvents, ReplyFor, ServerToClientEvents } from '../types/events';
 import { payloadSchemas, type ClientEvent, type ParsedPayload } from '../types/payloads';
 import { fail, GameService, type GameServiceOptions, type Notifier } from './game-service';
+import { deleteProfile, leaderboardView, profileView, recoverProfile } from './profile-views';
 import { RateLimiter } from './rate-limit';
 import { InMemoryRoomStore, type RoomStore } from './room-store';
 
@@ -28,7 +29,7 @@ export interface Realtime {
   close(): Promise<void>;
 }
 
-type Limit = 'enter' | 'submit' | 'host' | 'upload';
+type Limit = 'enter' | 'submit' | 'host' | 'upload' | 'read';
 
 const LIMIT_FOR_EVENT: Record<ClientEvent, Limit> = {
   'room:create': 'enter',
@@ -41,6 +42,10 @@ const LIMIT_FOR_EVENT: Record<ClientEvent, Limit> = {
   'host:control': 'host',
   'host:overrule': 'host',
   'host:pack': 'upload',
+  'profile:get': 'read',
+  'profile:recover': 'enter',
+  'profile:delete': 'enter',
+  'leaderboard:get': 'read',
   'answer:submit': 'submit',
 };
 
@@ -105,6 +110,7 @@ export function attachRealtime(httpServer: HttpServer, options: RealtimeOptions)
       submit: new RateLimiter(5, 2, openedAt),
       host: new RateLimiter(20, 5, openedAt),
       upload: new RateLimiter(5, 0.2, openedAt),
+      read: new RateLimiter(10, 1, openedAt),
     };
 
     /** Rate limit, validate, run, reply. No handler sees an unparsed payload. */
@@ -145,9 +151,9 @@ export function attachRealtime(httpServer: HttpServer, options: RealtimeOptions)
       return service.createRoom(socket.id, code);
     });
     handle('room:peek', ({ code }) => service.peek(code));
-    handle('room:join', async ({ code, nickname }) => {
+    handle('room:join', async ({ code, nickname, profileKey }) => {
       await leaveOtherRoom(socket, code);
-      return service.join(code, nickname, socket.id);
+      return service.join(code, nickname, socket.id, profileKey);
     });
     handle('room:leave', async () => {
       const left = await detach(socket);
@@ -163,6 +169,15 @@ export function attachRealtime(httpServer: HttpServer, options: RealtimeOptions)
     handle('host:pack', (payload) => inRoom((code) => service.uploadPack(code, payload)));
     handle('host:control', ({ hostToken, action }) => inRoom((code) => service.control(code, hostToken, action)));
     handle('host:overrule', (payload) => inRoom((code) => service.overrule(code, payload)));
+    const { profiles } = service;
+    handle('profile:get', async ({ key }) => profileView(profiles, key, Date.now()));
+    handle('profile:recover', async ({ code }) => recoverProfile(profiles, code));
+    handle('profile:delete', async ({ key }) => deleteProfile(profiles, key));
+    handle('leaderboard:get', async ({ season, keys }) => ({
+      ok: true,
+      data: leaderboardView(profiles, season, keys, Date.now()),
+    }));
+
     handle('answer:submit', (payload, receivedAt) =>
       inRoom((code, participantId) => service.submit(code, participantId, payload, receivedAt)),
     );

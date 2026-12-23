@@ -8,4 +8,5 @@ next-env.d.ts
 *.tsbuildinfo
 .env
 .env.local
+storage
 .DS_Store

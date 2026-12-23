@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { readConfig } from './config';
 import { loadPacks } from './packs';
+import { ProfileStore } from './profile-store';
 import { attachRealtime } from './realtime';
 
 const dev = process.argv.includes('--dev');
@@ -12,6 +13,17 @@ if (existsSync('.env')) process.loadEnvFile('.env');
 
 const config = readConfig(process.env);
 const packs = await loadPacks(path.join(process.cwd(), 'data', 'packs'));
+const profiles = openProfiles(config.DATABASE_PATH);
+
+function openProfiles(file: string): ProfileStore {
+  try {
+    return new ProfileStore(file);
+  } catch (error) {
+    // Most often a container whose storage folder is missing or not writable.
+    console.error(`Cannot open the player database at ${path.resolve(file)}. Check that the folder exists and is writable.`);
+    throw error;
+  }
+}
 
 const httpServer = createServer();
 const { default: next } = await import('next');
@@ -40,6 +52,7 @@ httpServer.on('request', (request, response) => {
 // Attached after the page handler so Socket.IO can take its own path first.
 const realtime = attachRealtime(httpServer, {
   packs,
+  profiles,
   maxRooms: config.MAX_ROOMS,
   maxPlayersPerRoom: config.MAX_PLAYERS_PER_ROOM,
   allowedOrigins: config.ALLOWED_ORIGINS,
@@ -59,6 +72,7 @@ async function shutDown(signal: string): Promise<void> {
   setTimeout(() => process.exit(0), 5_000).unref();
   await realtime.close();
   await app.close();
+  profiles.close();
   process.exit(0);
 }
 process.on('SIGTERM', () => void shutDown('SIGTERM'));

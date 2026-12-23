@@ -21,7 +21,8 @@ export default defineConfig({
   webServer: {
     command: 'npm start',
     url: `http://localhost:${port}/health`,
-    env: { PORT: String(port) },
+    // A fresh, empty set of players for every run.
+    env: { PORT: String(port), DATABASE_PATH: ':memory:' },
     reuseExistingServer: !process.env.CI,
   },
 });

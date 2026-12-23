@@ -10,6 +10,8 @@ export type ErrorCode =
   | 'SERVER_FULL'
   | 'NICKNAME_TAKEN'
   | 'NICKNAME_INVALID'
+  | 'NAME_RESERVED'
+  | 'PROFILE_UNKNOWN'
   | 'NOT_IN_ROOM'
   | 'NOT_HOST'
   | 'NOT_PLAYING'
@@ -38,6 +40,8 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   SERVER_FULL: 'Too many rooms are open right now. Try again later.',
   NICKNAME_TAKEN: 'Someone in this room already uses that nickname.',
   NICKNAME_INVALID: 'Use 2 to 20 characters for your nickname.',
+  NAME_RESERVED: 'Another player already uses that name. If it is yours, add it on the Progress page with your recovery code.',
+  PROFILE_UNKNOWN: 'That code does not match any player.',
   NOT_IN_ROOM: 'You are not in this room.',
   NOT_HOST: 'Only the host can do that.',
   NOT_PLAYING: 'You are not playing this question.',

@@ -10,8 +10,9 @@ import { Icon } from './icon';
 const ICON_BUTTON = 'grid size-11 shrink-0 place-items-center rounded-md text-muted hover:bg-raised hover:text-ink';
 
 const PAGES = [
-  { href: '/', label: 'Play' },
-  { href: '/progress', label: 'Progress' },
+  { href: '/', label: 'Play', short: 'Play' },
+  { href: '/progress', label: 'Progress', short: 'Progress' },
+  { href: '/leaderboard', label: 'Leaderboard', short: 'Top' },
 ] as const;
 
 function Logo() {
@@ -44,14 +45,16 @@ export function TopBar({ nav = false, children }: TopBarProps) {
         <Logo />
         {nav && (
           <nav aria-label="Pages" className="flex self-stretch">
-            {PAGES.map(({ href, label }) => (
+            {PAGES.map(({ href, label, short }) => (
               <Link
                 key={href}
                 href={href}
                 aria-current={pathname === href ? 'page' : undefined}
-                className="-mb-px flex items-center border-b-2 border-transparent px-3 font-semibold text-muted hover:text-ink aria-[current]:border-marigold-line aria-[current]:text-ink sm:px-4"
+                className="-mb-px flex items-center border-b-2 border-transparent px-2.5 font-semibold text-muted hover:text-ink aria-[current]:border-marigold-line aria-[current]:text-ink sm:px-4"
               >
-                {label}
+                {/* Three links and two buttons must fit a 360px phone. */}
+                <span className="sm:hidden">{short}</span>
+                <span className="max-sm:hidden">{label}</span>
               </Link>
             ))}
           </nav>

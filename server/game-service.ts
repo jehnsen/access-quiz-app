@@ -16,6 +16,7 @@ import type {
   Credentials,
   Failure,
   PackSummary,
+  ProfileGrant,
   Reply,
   RoomPreview,
   RoomSnapshot,
@@ -23,7 +24,8 @@ import type {
 } from '../types/events';
 import type { HostAction, ParsedPayload } from '../types/payloads';
 import type { Participant, Room, RoomStore } from './room-store';
-import { previewRoom, snapshotBuilder, summarizePack } from './snapshot';
+import { ProfileStore } from './profile-store';
+import { finishedResults, previewRoom, snapshotBuilder, summarizePack } from './snapshot';
 
 /** How the service reaches clients. The socket layer implements it. */
 export interface Notifier {
@@ -39,6 +41,8 @@ export interface GameServiceOptions {
   store: RoomStore;
   packs: readonly QuestionPack[];
   notifier: Notifier;
+  /** Saved players and their results. In memory when left out. */
+  profiles?: ProfileStore;
   timings?: GameTimings;
   hostGraceMs?: number;
   roomTtlMs?: number;
@@ -79,6 +83,7 @@ export class GameService {
   private readonly store: RoomStore;
   private readonly packs: readonly QuestionPack[];
   private readonly notifier: Notifier;
+  readonly profiles: ProfileStore;
   private readonly timings: GameTimings;
   private readonly hostGraceMs: number;
   private readonly roomTtlMs: number;
@@ -91,6 +96,7 @@ export class GameService {
     this.store = options.store;
     this.packs = options.packs;
     this.notifier = options.notifier;
+    this.profiles = options.profiles ?? new ProfileStore(':memory:');
     this.timings = options.timings ?? DEFAULT_TIMINGS;
     this.hostGraceMs = options.hostGraceMs ?? 60_000;
     this.roomTtlMs = options.roomTtlMs ?? 30 * 60_000;
@@ -143,7 +149,7 @@ export class GameService {
    * Adds a player. A connection that is already in the room as a spectator (a
    * former host who was not playing) becomes a player instead of a second person.
    */
-  join(code: string, rawNickname: string, connectionId: string): Promise<Reply<Credentials>> {
+  join(code: string, rawNickname: string, connectionId: string, profileKey?: string): Promise<Reply<Credentials>> {
     return this.mutate(code, (room) => {
       const now = Date.now();
       const existing = room.participants.find((participant) => participant.connectionIds.includes(connectionId));
@@ -152,16 +158,19 @@ export class GameService {
 
       const nickname = this.checkNickname(room, rawNickname, existing?.id);
       if (!nickname.ok) return nickname;
+      const claim = this.profiles.claim(nickname.data, profileKey, now);
+      if (!claim.ok) return fail('NAME_RESERVED');
 
       const player = existing ?? this.newParticipant(connectionId, now);
       if (!existing) room.participants.push(player);
       player.nickname = nickname.data;
       player.isPlayer = true;
+      player.profileId = claim.profile.id;
       player.activeFromRound = this.nextOpenRound(room);
       room.lastActivityAt = now;
       this.notifier.bind(connectionId, code, player.id);
       this.replaceAbsentHost(room, now);
-      return done(this.credentials(room, player));
+      return done({ ...this.credentials(room, player), profile: { name: nickname.data, key: claim.newKey } });
     });
   }
 
@@ -246,19 +255,24 @@ export class GameService {
     });
   }
 
-  setHostPlays(code: string, input: ParsedPayload<'host:play'>): Promise<Reply<null>> {
+  setHostPlays(code: string, input: ParsedPayload<'host:play'>): Promise<Reply<ProfileGrant | null>> {
     return this.asHost(code, input.hostToken, (room) => {
       if (room.game.phase !== 'lobby') return fail('LOBBY_ONLY');
       const host = room.participants.find(({ id }) => id === room.hostId);
       if (!host) return fail('NOT_IN_ROOM');
+      let grant: ProfileGrant | null = null;
       if (input.plays) {
         const nickname = this.checkNickname(room, input.nickname, host.id);
         if (!nickname.ok) return nickname;
+        const claim = this.profiles.claim(nickname.data, input.profileKey, Date.now());
+        if (!claim.ok) return fail('NAME_RESERVED');
         host.nickname = nickname.data;
+        host.profileId = claim.profile.id;
+        grant = { name: nickname.data, key: claim.newKey };
       }
       host.isPlayer = input.plays;
       host.activeFromRound = 0;
-      return done(null);
+      return done(grant);
     });
   }
 
@@ -338,6 +352,7 @@ export class GameService {
 
   /** Deletes rooms nobody has used for a while. Call it regularly. */
   async sweep(): Promise<void> {
+    this.profiles.prune(Date.now());
     for (const code of await this.store.codes()) {
       await this.store.withLock(code, async () => {
         const room = await this.store.get(code);
@@ -374,6 +389,10 @@ export class GameService {
       const result = await change(room);
       if (!result.ok) return result;
       await this.store.save(room);
+      // Saved before anyone hears the game is over, so their progress page already has it.
+      for (const { profileId, result } of finishedResults(room, this.packs)) {
+        this.profiles.record(profileId, result, Date.now());
+      }
       this.schedule(room);
       notify(room);
       if (room.hostToken !== hostToken) this.notifier.hostGranted(code, room.hostId, room.hostToken);
@@ -514,6 +533,7 @@ export class GameService {
       connectionIds: [connectionId],
       connectedSince: now,
       activeFromRound: 0,
+      profileId: null,
     };
   }
 
@@ -522,6 +542,7 @@ export class GameService {
       code: room.code,
       sessionToken: participant.sessionToken,
       hostToken: participant.id === room.hostId ? room.hostToken : null,
+      profile: null,
     };
   }
 
