@@ -70,6 +70,7 @@ export function HostSettings({ connection, snapshot }: HostSettingsProps) {
           }))}
           onChange={(packId) => change({ packId })}
         />
+        {pack && <p className="mt-2.5 text-muted">{pack.description}</p>}
         <button
           type="button"
           className="mt-2.5 min-h-11 font-bold underline decoration-2 underline-offset-4"

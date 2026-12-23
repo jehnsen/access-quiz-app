@@ -81,14 +81,14 @@ export function Home() {
         </div>
 
         <figure className="stage rounded-xl p-5 sm:p-7" aria-label="Example of a finished question">
-          <p className="text-stage-muted">Science &amp; Math</p>
+          <p className="text-stage-muted">Astronomy</p>
           <p className="mt-1 text-2xl font-extrabold leading-snug">
-            What do we call splitting a heavy atomic nucleus into smaller nuclei?
+            Which planet has a storm called the Great Red Spot?
           </p>
           <ul className="mt-5 space-y-3">
-            <Bubble nickname="Mika" text="fusion" responseMs={2100} correct={false} points={0} />
-            <Bubble nickname="Joel" text="gone fishin" responseMs={3400} correct={false} points={0} />
-            <Bubble nickname="Tess" text="fision" responseMs={4000} correct points={867} />
+            <Bubble nickname="Lester" text="mars" responseMs={2100} correct={false} points={0} />
+            <Bubble nickname="Chris" text="my forehead" responseMs={3400} correct={false} points={0} />
+            <Bubble nickname="Jeorgee" text="jupitar" responseMs={4000} correct points={867} />
           </ul>
         </figure>
 

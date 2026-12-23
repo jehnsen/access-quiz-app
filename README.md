@@ -63,7 +63,7 @@ invalid, and says which question is wrong.
 {
   "id": "office-trivia",
   "name": "Office Trivia",
-  "description": "Shown nowhere yet, but required.",
+  "description": "Things only our office knows.",
   "questions": [
     {
       "id": "ot-fission",
