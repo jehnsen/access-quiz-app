@@ -1,0 +1,24 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# One Docker web service serves both the pages and the Socket.IO game server.
+services:
+  - type: web
+    name: quizgc
+    runtime: docker
+    # Region cannot be changed after the service is created.
+    # Options: oregon, ohio, virginia, frankfurt, singapore. Pick the one nearest your players.
+    region: oregon
+    # A paid plan stays awake. On `free`, the service sleeps when idle and rooms in progress are lost.
+    plan: 0.5c-512mb
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    # Rooms are kept in memory, so stay on one instance (see "Scaling beyond one instance" in README.md).
+    numInstances: 1
+    # Every deploy restarts the server and ends games in progress, so deploy by hand when nobody is playing.
+    autoDeployTrigger: 'off'
+    # Render sets PORT (10000) and the server listens on 0.0.0.0 by default, so neither needs setting here.
+    envVars:
+      - key: MAX_ROOMS
+        value: '500'
+      - key: MAX_PLAYERS_PER_ROOM
+        value: '50'
