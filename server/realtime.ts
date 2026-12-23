@@ -128,9 +128,9 @@ export function attachRealtime(httpServer: HttpServer, options: RealtimeOptions)
       return room ? run(room.code, room.participantId) : Promise.resolve(fail('NOT_IN_ROOM'));
     }
 
-    handle('room:create', async () => {
+    handle('room:create', async ({ code }) => {
       await leaveOtherRoom(socket, null);
-      return service.createRoom(socket.id);
+      return service.createRoom(socket.id, code);
     });
     handle('room:peek', ({ code }) => service.peek(code));
     handle('room:join', async ({ code, nickname }) => {

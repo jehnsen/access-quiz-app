@@ -2,7 +2,13 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { isRoomCode, normalizeRoomCode } from '@/lib/game/room-code';
+import {
+  isRoomCode,
+  normalizeRoomCode,
+  ROOM_CODE_MAX_LENGTH,
+  ROOM_CODE_MIN_LENGTH,
+  roomCodeFromLink,
+} from '@/lib/game/room-code';
 import { Button } from './ui/button';
 import { Field } from './ui/field';
 
@@ -14,7 +20,7 @@ export function CodeForm() {
     event.preventDefault();
     const code = normalizeRoomCode(String(new FormData(event.currentTarget).get('code')));
     if (isRoomCode(code)) router.push(`/room/${code}`);
-    else setError('Codes are 5 letters and digits, like H7KPX.');
+    else setError(`Codes are ${ROOM_CODE_MIN_LENGTH} to ${ROOM_CODE_MAX_LENGTH} letters and digits, like H7KPX.`);
   };
 
   return (
@@ -25,10 +31,14 @@ export function CodeForm() {
         autoComplete="off"
         autoCapitalize="characters"
         spellCheck={false}
-        maxLength={10}
         placeholder="H7KPX"
         error={error}
-        onChange={() => setError(null)}
+        onChange={({ currentTarget }) => {
+          setError(null);
+          // People also paste the whole invite link. No maxLength, or it would be cut off.
+          const linked = roomCodeFromLink(currentTarget.value);
+          if (linked) currentTarget.value = linked;
+        }}
         className="min-w-44 flex-1 [&_input]:uppercase [&_input]:tracking-widest"
       />
       <Button type="submit" variant="quiet" className="mt-[1.875rem]">

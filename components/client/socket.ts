@@ -5,6 +5,7 @@ import type { ClientEvent, ClientPayload } from '@/types/payloads';
 type ClientSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
 const REPLY_TIMEOUT_MS = 8_000;
+const CONNECT_TIMEOUT_MS = 4_000;
 const offline: Failure = {
   ok: false,
   error: 'INTERNAL',
@@ -15,8 +16,21 @@ let socket: ClientSocket | null = null;
 
 /** One socket per tab. It survives the move from the home page into a room. */
 export function getSocket(): ClientSocket {
-  socket ??= io({ autoConnect: false, transports: ['websocket', 'polling'] });
-  return socket;
+  if (socket) return socket;
+  const created: ClientSocket = io({
+    autoConnect: false,
+    transports: ['websocket', 'polling'],
+    timeout: CONNECT_TIMEOUT_MS,
+    reconnectionDelayMax: 3_000,
+  });
+  // Some office proxies refuse WebSockets and others swallow them silently. After
+  // any failed attempt, start with plain requests; Socket.IO still moves up to a
+  // WebSocket by itself if one turns out to work.
+  created.on('connect_error', () => {
+    created.io.opts.transports = ['polling', 'websocket'];
+  });
+  socket = created;
+  return created;
 }
 
 /** Sends an intent and waits for the server's reply. Never rejects. */

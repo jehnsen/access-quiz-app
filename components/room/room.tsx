@@ -100,7 +100,7 @@ export function Room({ code }: { code: string }) {
     <div className="flex min-h-dvh flex-col">
       <TopBar>
         {view.name === 'room' && (
-          <span className="mr-1 text-muted">
+          <span className="mr-1 truncate text-muted">
             Room <strong className="tracking-widest text-ink">{code}</strong>
           </span>
         )}

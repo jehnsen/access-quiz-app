@@ -100,13 +100,13 @@ export class GameService {
 
   // --- Entering and leaving ------------------------------------------------
 
-  async createRoom(connectionId: string): Promise<Reply<Credentials>> {
+  async createRoom(connectionId: string, chosenCode?: string): Promise<Reply<Credentials>> {
     if ((await this.store.codes()).length >= this.maxRooms) return fail('SERVER_FULL');
     const now = Date.now();
     const host = this.newParticipant(connectionId, now);
     const pack = this.packs[0]!;
     const room: Room = {
-      code: '',
+      code: chosenCode ?? '',
       hostId: host.id,
       hostToken: randomUUID(),
       hostDisconnectedAt: null,
@@ -119,9 +119,13 @@ export class GameService {
       usedQuestions: [],
       game: createGame(now),
     };
-    do {
-      room.code = generateRoomCode(randomInt);
-    } while (!(await this.store.create(room)));
+    if (chosenCode) {
+      if (!(await this.store.create(room))) return fail('ROOM_NAME_TAKEN');
+    } else {
+      do {
+        room.code = generateRoomCode(randomInt);
+      } while (!(await this.store.create(room)));
+    }
 
     return this.mutate(room.code, () => {
       this.notifier.bind(connectionId, room.code, host.id);

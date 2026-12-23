@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { chooseSettings, createRoom, joinRoom, typeAnswer, waitForQuestion } from './helpers';
@@ -27,7 +28,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(ana.getByRole('heading', { name: 'No such room' })).toBeVisible();
     await check(ana, 'phone not found');
 
-    const url = await createRoom(host);
+    // The longest name allowed, in the widest letters.
+    const url = await createRoom(host, 'W'.repeat(14) + randomInt(1e5, 1e6));
     await check(host, 'host empty lobby');
     await ana.goto(url);
     await expect(ana.getByLabel('Your nickname')).toBeVisible();

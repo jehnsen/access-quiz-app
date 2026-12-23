@@ -1,0 +1,83 @@
+# Decisions
+
+Choices made where the brief was open, contradictory or silent.
+
+## Answer checking
+
+- **"fision" and "fusion".** The brief wants "fision" to match "fission", and also
+  says a guess equally close to a `reject` entry is wrong. "fision" is one edit
+  from both words, so with "fusion" in `reject` the two rules conflict. The
+  equal-distance rule is applied as written. The starter question lists "Fision"
+  as an accepted answer, which wins because exact answers are checked first.
+- **Typo allowance** depends on the length of the accepted answer, after
+  normalizing, not the length of the guess.
+- **Digits are never typos.** "Apollo 13" does not match "Apollo 11", although it
+  is one edit away. Fuzzy matching is meant for text.
+- **`+` and `#` after a letter are kept** when stripping punctuation. Otherwise
+  "C", "C++" and "C#" would be the same answer.
+- **Numbers** accept commas or spaces as thousands separators only in valid
+  groups of three. "3,14" is not a number. Units that are not listed make the
+  answer wrong. Number words count only when listed in `answers`.
+
+## Rounds
+
+- **Phases move on by themselves**: reveal after 12 seconds, leaderboard after 6.
+  The host can go faster with "Next" or hold with "Pause".
+- **Skipping voids the question.** The answer is shown, nobody scores, and streaks
+  neither grow nor break.
+- **Pausing hides the question**, so a pause is not extra thinking time. Paused
+  time does not count towards response times.
+- **Ending early** drops a question whose answer was not revealed yet.
+- **After the last question** the game goes straight from the reveal to the
+  podium, because a leaderboard first would spoil it.
+- **Late joiners** who arrive during a countdown play that question. Otherwise
+  they wait for the next one.
+- **A disconnected player** does not hold up a round. If they answered before
+  dropping, the answer counts.
+
+## Scoring
+
+- A blank answer breaks a streak.
+- Players with the same score and the same total time share a rank (1, 2, 2, 4).
+- Any answer from a revealed question can be overruled, up to and including the
+  results screen. A blank cannot.
+
+## Rooms and identity
+
+- **"Play again" returns to the lobby**, so the host can change the pack. Players
+  who are offline at that point are removed. Questions the room has not seen are
+  picked first.
+- **Windows of one browser are separate players.** They share localStorage, so
+  each tab also remembers its own session. A new window next to an active one
+  asks for a nickname and offers to continue as the existing player.
+- **Longest-connected** counts the current connection. Reconnecting restarts it.
+- **If nobody is there to promote** after 60 seconds, the next player to arrive
+  becomes the host. If the host comes back first, they keep the room.
+- **A replaced host** who was not playing can join as a player.
+- **Activity** means joining, reconnecting, answering or using a host control. An
+  open but untouched room still closes after 30 minutes.
+- **Random room codes** also leave out vowels, so they never spell a word.
+- **A host can name the room** instead. The name is the code players type: 5 to 20
+  letters and digits, unique among open rooms. A name is easier to guess than a
+  random code, so a stranger who guesses it can join.
+
+## Custom packs
+
+- One custom pack per room; a new one replaces it. 5 to 200 questions.
+- `question`, `answers` and `explanation` are required. `type` defaults to text,
+  `difficulty` to medium, `category` to "Custom", and `id` is generated.
+- The preview hides answers until the host asks, in case the screen is shared.
+
+## Limits
+
+- 50 players per room and 500 rooms, both set in `.env`.
+- Per socket: 10 joins in a burst, then one every 2 seconds. 5 answers in a
+  burst, then 2 per second.
+
+## Technology
+
+- **TypeScript 6 and ESLint 9** rather than the latest majors, because
+  `typescript-eslint` and the React lint rules do not support those yet.
+- **Fonts are bundled** (Fontsource) and **sounds are synthesized**, so neither
+  builds nor players depend on another service.
+- **WebSocket first, polling as a fallback** for networks that block WebSockets.

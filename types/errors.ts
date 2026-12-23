@@ -6,6 +6,7 @@ export type ErrorCode =
   | 'RATE_LIMITED'
   | 'ROOM_NOT_FOUND'
   | 'ROOM_FULL'
+  | 'ROOM_NAME_TAKEN'
   | 'SERVER_FULL'
   | 'NICKNAME_TAKEN'
   | 'NICKNAME_INVALID'
@@ -33,6 +34,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   RATE_LIMITED: 'Too many tries. Wait a few seconds.',
   ROOM_NOT_FOUND: 'This room does not exist or has closed.',
   ROOM_FULL: 'This room is full.',
+  ROOM_NAME_TAKEN: 'Another open room already uses that name.',
   SERVER_FULL: 'Too many rooms are open right now. Try again later.',
   NICKNAME_TAKEN: 'Someone in this room already uses that nickname.',
   NICKNAME_INVALID: 'Use 2 to 20 characters for your nickname.',

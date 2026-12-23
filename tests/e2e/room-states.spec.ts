@@ -1,3 +1,6 @@
+import { createServer, request } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { randomInt } from 'node:crypto';
 import { expect, test, type WebSocketRoute } from '@playwright/test';
 import { chooseSettings, createRoom, joinRoom, typeAnswer, waitForQuestion } from './helpers';
 
@@ -6,7 +9,7 @@ test('an unknown code says so and offers a way on', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'No such room' })).toBeVisible();
   await page.getByLabel('Have a room code?').fill('nope');
   await page.getByRole('button', { name: 'Join room' }).click();
-  await expect(page.getByText('Codes are 5 letters and digits')).toBeVisible();
+  await expect(page.getByText('Codes are 5 to 20 letters and digits')).toBeVisible();
   await page.getByRole('link', { name: 'Create a new room' }).click();
   await expect(page.getByRole('button', { name: 'Create room' })).toBeVisible();
 });
@@ -16,6 +19,36 @@ test('a code typed in lower case on the start page finds the room', async ({ con
   const player = await context.newPage();
   await player.goto('/');
   await player.getByLabel('Have a room code?').fill(code.toLowerCase());
+  await player.keyboard.press('Enter');
+  await expect(player.getByRole('heading', { name: `Join room ${code}` })).toBeVisible();
+});
+
+test('a host can name the room, and players join by that name', async ({ context, page: host }) => {
+  const name = `netsuite${randomInt(1e6, 1e7)}`;
+  await createRoom(host, name);
+  const player = await context.newPage();
+  await player.goto('/');
+  await player.getByLabel('Have a room code?').fill(name);
+  await player.keyboard.press('Enter');
+  await expect(player.getByRole('heading', { name: `Join room ${name.toUpperCase()}` })).toBeVisible();
+
+  const other = await context.newPage();
+  await other.goto('/');
+  await other.getByLabel('Room name (optional)').fill('abc');
+  await other.keyboard.press('Enter');
+  await expect(other.getByText('Use 5 to 20 letters and digits.')).toBeVisible();
+  await other.getByLabel('Room name (optional)').fill(name);
+  await other.keyboard.press('Enter');
+  await expect(other.getByText('Another open room already uses that name.')).toBeVisible();
+});
+
+test('an invite link pasted into the code box finds the room', async ({ context, page }) => {
+  const url = await createRoom(page);
+  const code = url.slice(-5);
+  const player = await context.newPage();
+  await player.goto('/');
+  await player.getByLabel('Have a room code?').fill(url);
+  await expect(player.getByLabel('Have a room code?')).toHaveValue(code);
   await player.keyboard.press('Enter');
   await expect(player.getByRole('heading', { name: `Join room ${code}` })).toBeVisible();
 });
@@ -54,6 +87,7 @@ test('a dropped connection shows a notice, keeps the draft and recovers', async 
     live = route;
     route.connectToServer();
   });
+  await ana.route(/socket\.io/, (route) => (blocked ? route.abort() : route.continue()));
   await joinRoom(ana, url, 'Ana');
   await joinRoom(ben, url, 'Ben');
   await chooseSettings(host, 'Tech & Programming', 5, 30);
@@ -74,6 +108,40 @@ test('a dropped connection shows a notice, keeps the draft and recovers', async 
   await expect(ana.getByText('half an ans', { exact: true })).toBeVisible();
   await expect(host.getByText('1 of 2 answered')).toBeVisible();
 });
+
+for (const behavior of ['refuses', 'swallows'] as const) {
+  test(`the game works through a proxy that ${behavior} WebSockets`, async ({ context, page: host, baseURL }) => {
+    const proxy = createServer((incoming, outgoing) => {
+      const { method, headers, url = '/' } = incoming;
+      const forward = request(new URL(url, baseURL), { method, headers }, (answer) => {
+        outgoing.writeHead(answer.statusCode ?? 502, answer.headers);
+        answer.pipe(outgoing);
+      });
+      forward.on('error', () => outgoing.destroy());
+      outgoing.on('close', () => forward.destroy());
+      incoming.pipe(forward);
+    });
+    proxy.on('upgrade', (_, socket) => {
+      socket.on('error', () => socket.destroy());
+      if (behavior === 'refuses') socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
+    });
+    await new Promise<void>((resolve) => proxy.listen(0, resolve));
+    const origin = `http://localhost:${(proxy.address() as AddressInfo).port}`;
+
+    try {
+      const url = await createRoom(host, '', origin);
+      const ana = await context.newPage();
+      await joinRoom(ana, url, 'Ana');
+      await host.getByRole('button', { name: 'Start game' }).click();
+      await typeAnswer(ana, await waitForQuestion(ana, 1, 10));
+      await expect(ana.getByText(/^Correct! You get/)).toBeVisible();
+    } finally {
+      await context.close();
+      proxy.closeAllConnections();
+      proxy.close();
+    }
+  });
+}
 
 test('a second window can continue as the same player', async ({ context, page: host }) => {
   const url = await createRoom(host);

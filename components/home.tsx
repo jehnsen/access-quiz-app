@@ -1,12 +1,14 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { isRoomCode, normalizeRoomCode, ROOM_CODE_MAX_LENGTH, ROOM_CODE_MIN_LENGTH } from '@/lib/game/room-code';
 import { saveSession } from './client/session';
 import { connect, send } from './client/socket';
 import { CodeForm } from './code-form';
 import { Bubble } from './room/bubble';
 import { Button } from './ui/button';
+import { Field } from './ui/field';
 import { TopBar } from './ui/top-bar';
 
 const RULES = [
@@ -19,18 +21,26 @@ export function Home() {
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
 
-  const createRoom = async () => {
-    setCreating(true);
+  const createRoom = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = normalizeRoomCode(String(new FormData(event.currentTarget).get('roomName')));
     setError(null);
+    if (name && !isRoomCode(name)) {
+      setNameError(`Use ${ROOM_CODE_MIN_LENGTH} to ${ROOM_CODE_MAX_LENGTH} letters and digits.`);
+      return;
+    }
+    setCreating(true);
     await connect();
-    const reply = await send('room:create', {});
+    const reply = await send('room:create', name ? { code: name } : {});
     if (reply.ok) {
       saveSession(reply.data);
       router.push(`/room/${reply.data.code}`);
       return;
     }
-    setError(reply.message);
+    if (reply.error === 'ROOM_NAME_TAKEN') setNameError(reply.message);
+    else setError(reply.message);
     setCreating(false);
   };
 
@@ -44,8 +54,20 @@ export function Home() {
             A live quiz for your team. Everyone types an answer, and nobody sees yours until time is up.
           </p>
           <div className="mt-8 max-w-md space-y-6">
-            <div>
-              <Button className="min-h-16 w-full text-xl" disabled={creating} onClick={() => void createRoom()}>
+            <form onSubmit={(event) => void createRoom(event)} noValidate>
+              <Field
+                label="Room name (optional)"
+                name="roomName"
+                hint="Players type it to join. Leave it empty for a random code."
+                error={nameError}
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                maxLength={ROOM_CODE_MAX_LENGTH}
+                onChange={() => setNameError(null)}
+                className="mb-4 [&_input]:uppercase [&_input]:tracking-widest"
+              />
+              <Button type="submit" className="min-h-16 w-full text-xl" disabled={creating}>
                 {creating ? 'Creating room…' : 'Create room'}
               </Button>
               {error && (
@@ -53,7 +75,7 @@ export function Home() {
                   {error}
                 </p>
               )}
-            </div>
+            </form>
             <CodeForm />
           </div>
         </div>

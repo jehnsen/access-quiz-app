@@ -155,6 +155,22 @@ describe('joining', () => {
     expect(await other.send('room:join', { code: code.toLowerCase(), nickname: 'Ben' })).toMatchObject({ ok: true });
   });
 
+  it('lets the host name the room, once at a time', async () => {
+    const host = server.connect();
+    expect(await host.enter('room:create', { code: 'net suite' })).toMatchObject({ code: 'NETSUITE' });
+    const ana = server.connect();
+    await ana.enter('room:join', { code: 'netsuite', nickname: 'Ana' });
+    expect((await ana.until(() => true)).code).toBe('NETSUITE');
+
+    const other = server.connect();
+    expect(await other.send('room:create', { code: 'NETSUITE' })).toMatchObject({ error: 'ROOM_NAME_TAKEN' });
+    expect(await other.send('room:create', { code: 'NET' })).toMatchObject({ error: 'BAD_REQUEST' });
+    expect(await other.send('room:create', { code: 'NET_SUITE' })).toMatchObject({ error: 'BAD_REQUEST' });
+    expect((await other.enter('room:create', {})).code).toMatch(/^[A-Z0-9]{5}$/);
+    // The refused attempts changed nothing in the first room.
+    expect(await other.send('room:peek', { code: 'NETSUITE' })).toMatchObject({ ok: true, data: { playerCount: 1 } });
+  });
+
   it('reports unknown rooms and full rooms', async () => {
     const visitor = server.connect();
     expect(await visitor.send('room:peek', { code: 'BCDFG' })).toMatchObject({ error: 'ROOM_NOT_FOUND' });

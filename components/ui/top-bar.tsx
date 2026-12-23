@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { setSoundOn, setTheme, useSoundOn, useTheme } from '@/components/client/preferences';
 import { playSound } from '@/components/client/sound';
 
-const ICON_BUTTON = 'grid size-11 place-items-center rounded-lg text-ink hover:bg-sunken';
+const ICON_BUTTON = 'grid size-11 shrink-0 place-items-center rounded-lg text-ink hover:bg-sunken';
 
 function Icon({ path }: { path: string }) {
   return (
@@ -27,8 +27,8 @@ export function TopBar({ children }: { children?: ReactNode }) {
 
   return (
     <header className="mx-auto flex w-full max-w-7xl items-center gap-2 px-4 py-2.5 sm:px-6">
-      <span className="font-display text-lg sm:text-xl">QuizGC</span>
-      <div className="ml-auto flex items-center gap-1">
+      <span className="shrink-0 font-display text-lg sm:text-xl">QuizGC</span>
+      <div className="ml-auto flex min-w-0 items-center gap-1">
         {children}
         <button
           type="button"

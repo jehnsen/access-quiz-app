@@ -1,20 +1,21 @@
 import { z } from 'zod';
 import { MAX_PACK_CHARACTERS } from '../lib/game/packs';
 import { MAX_ANSWER_LENGTH, QUESTION_COUNTS, SECONDS_PER_QUESTION } from '../lib/game/settings';
-import { isRoomCode, normalizeRoomCode } from '../lib/game/room-code';
+import { isRoomCode, normalizeRoomCode, ROOM_CODE_MAX_LENGTH } from '../lib/game/room-code';
 
 /**
  * One schema per client intent. The server parses every payload with these, and
  * the event types are inferred from them, so the two cannot drift apart.
  * Client code must import this file with `import type` only.
  */
-const code = z.string().max(20).transform(normalizeRoomCode).refine(isRoomCode, 'That is not a room code');
+const code = z.string().max(ROOM_CODE_MAX_LENGTH).transform(normalizeRoomCode).refine(isRoomCode, 'That is not a room code');
 const token = z.string().min(1).max(100);
 const nickname = z.string().max(200);
 const roundIndex = z.number().int().min(0).max(1_000);
 
 export const payloadSchemas = {
-  'room:create': z.object({}),
+  /** `code` is the name the host chose. Without one the room gets a random code. */
+  'room:create': z.object({ code: code.optional() }),
   'room:peek': z.object({ code }),
   'room:join': z.object({ code, nickname }),
   'session:resume': z.object({

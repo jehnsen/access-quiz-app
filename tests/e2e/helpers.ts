@@ -7,10 +7,12 @@ const packs = readdirSync('data/packs').map(
 );
 const answers = new Map(packs.flatMap(({ questions }) => questions.map((each) => [each.question, each.answers[0]!])));
 
-export async function createRoom(page: Page): Promise<string> {
-  await page.goto('/');
+/** `name` must be unique per test, because all tests share one server. */
+export async function createRoom(page: Page, name = '', origin = ''): Promise<string> {
+  await page.goto(`${origin}/`);
+  await page.getByLabel('Room name (optional)').fill(name);
   await page.getByRole('button', { name: 'Create room' }).click();
-  await page.waitForURL(/\/room\/[A-Z0-9]{5}$/);
+  await page.waitForURL(name ? `**/room/${name.toUpperCase()}` : /\/room\/[A-Z0-9]{5}$/);
   await expect(page.getByRole('heading', { name: 'Set up the game' })).toBeVisible();
   return page.url();
 }

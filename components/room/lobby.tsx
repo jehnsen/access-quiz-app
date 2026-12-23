@@ -9,22 +9,29 @@ import type { ScreenProps } from './room';
 
 function Invite({ code }: { code: string }) {
   const [copied, setCopied] = useState<boolean | null>(null);
+  // Long names take two rows, so every character stays readable.
+  const columns = code.length > 10 ? Math.ceil(code.length / 2) : code.length;
   const copyLink = async () => setCopied(await copyText(`${window.location.origin}/room/${code}`));
 
   return (
     <div className="stage rounded-xl p-5 sm:p-8">
       <p className="text-lg text-stage-muted">Join with this code</p>
-      <p className="mt-3 flex gap-1.5 sm:gap-3">
+      <p className="@container mt-3">
         <span className="sr-only">{[...code].join(' ')}</span>
-        {[...code].map((character, i) => (
-          <span
-            key={i}
-            aria-hidden
-            className="grid aspect-[4/5] flex-1 place-items-center rounded-lg bg-marigold font-display text-[clamp(1.75rem,8vw,4.5rem)] text-on-marigold"
-          >
-            {character}
-          </span>
-        ))}
+        <span
+          aria-hidden
+          className="grid gap-1.5 sm:gap-3"
+          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, fontSize: `${60 / columns}cqw` }}
+        >
+          {[...code].map((character, i) => (
+            <span
+              key={i}
+              className="grid aspect-[4/5] place-items-center rounded-lg bg-marigold font-display text-on-marigold"
+            >
+              {character}
+            </span>
+          ))}
+        </span>
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Button onClick={() => void copyLink()}>Copy invite link</Button>

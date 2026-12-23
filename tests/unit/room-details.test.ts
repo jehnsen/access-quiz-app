@@ -2,7 +2,13 @@ import { randomInt } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { cleanNickname, isValidNickname, nicknameKey } from '../../lib/game/nickname';
 import { formatResults } from '../../lib/game/results';
-import { generateRoomCode, isRoomCode, normalizeRoomCode, ROOM_CODE_ALPHABET } from '../../lib/game/room-code';
+import {
+  generateRoomCode,
+  isRoomCode,
+  normalizeRoomCode,
+  ROOM_CODE_ALPHABET,
+  roomCodeFromLink,
+} from '../../lib/game/room-code';
 
 describe('room codes', () => {
   it('has no ambiguous characters', () => {
@@ -15,8 +21,20 @@ describe('room codes', () => {
 
   it('forgives how people type codes', () => {
     expect(normalizeRoomCode(' bcd-2f ')).toBe('BCD2F');
-    expect(isRoomCode('BCD2')).toBe(false);
-    expect(isRoomCode('BCD20')).toBe(false);
+    expect(normalizeRoomCode('Net Suite')).toBe('NETSUITE');
+  });
+
+  it('accepts 5 to 20 letters and digits', () => {
+    for (const code of ['BCD20', 'NETSUITE', 'A'.repeat(20)]) expect(isRoomCode(code)).toBe(true);
+    for (const code of ['', 'BCD2', 'A'.repeat(21), 'NET_SUITE', 'NIÑOS']) expect(isRoomCode(code)).toBe(false);
+  });
+
+  it('finds the code in a pasted invite link', () => {
+    expect(roomCodeFromLink('http://localhost:3000/room/H7KPX')).toBe('H7KPX');
+    expect(roomCodeFromLink(' https://quiz.example.com/room/netsuite/?from=chat ')).toBe('NETSUITE');
+    for (const text of ['NETSUITE', 'http://localhost:3000/', 'http://localhost:3000/room/abc']) {
+      expect(roomCodeFromLink(text)).toBeNull();
+    }
   });
 });
 
